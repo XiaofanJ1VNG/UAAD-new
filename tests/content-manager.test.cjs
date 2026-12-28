@@ -139,7 +139,7 @@ test('the reorder operation moves the complete original item and leaves unrelate
   assert.deepEqual(unrelated,[{name:'Z'}]);
   const app=fs.readFileSync(path.join(repo,'tools/content-manager/app.js'),'utf8');
   assert.match(app,/reorderDrag\(a,artists,index\)/);assert.match(app,/reorderDrag\(gridItem,images,index\)/);
-  assert.match(app,/reorderDrag\(wrapper,body,index\)/);assert.match(app,/p\.events,index\)/);assert.match(app,/groups,i\)/);
+  assert.match(app,/reorderDrag\(row,body,index,/);assert.match(app,/p\.events,index\)/);assert.match(app,/groups,i\)/);
   assert.match(app,/reorderDrag\(wrapper,items,index\)/);assert.match(app,/entries,i\)/);
   assert.match(app,/handle\.setPointerCapture/);assert.doesNotMatch(app,/container\.draggable=true/);
 });
@@ -175,4 +175,28 @@ test('tag suggestions search current program and story tags; additions keep cano
   const result=saveSnapshot(root,req,stage);
   assert.deepEqual(result.state.programs[0].tags,tags);
   assert.deepEqual(result.state.stories[0].tags,['Interview','Emerging Media']);
+});
+
+test('unified document editor inserts after active blocks and preserves untouched rich and media payloads',t=>{
+  const {createBodyBlock,insertBodyBlock,writeRichRuns}=require('../tools/content-manager/app.js');
+  const legacy={type:'paragraph',text:'Legacy inline copy',html:'Legacy <em>inline</em> copy',unknownField:{retain:true}};
+  const video={type:'video',url:'https://vimeo.com/123',caption:'Video caption',originalOnly:true};
+  const body=[legacy,video];const prior=clone(body);
+  const image={type:'image',src:'https://example.com/image.jpg',caption:'Inline image',alt:'Artwork'};
+  assert.equal(insertBodyBlock(body,legacy,image),image);
+  assert.deepEqual(body,[prior[0],image,prior[1]]);
+  const paragraph=createBodyBlock('paragraph');writeRichRuns(paragraph,[{text:'hello',italic:true},{text:' world',bold:true}]);
+  assert.deepEqual(paragraph,{type:'paragraph',text:'hello world',runs:[{text:'hello',italic:true},{text:' world',bold:true}]});
+  insertBodyBlock(body,image,paragraph);assert.deepEqual(body,[prior[0],image,paragraph,prior[1]]);
+  assert.deepEqual(body[0],prior[0]);assert.equal(body[3].originalOnly,true);
+  const list=createBodyBlock('list');assert.deepEqual(list,{type:'list',items:[''],ordered:false});
+  insertBodyBlock(body,null,list);assert.equal(body.at(-1),list);
+  const root=fixture(t),stage=new Staging(root);t.after(()=>stage.cleanup());
+  const req=snapshot(getState(root));req.programs[0].body=clone(body);req.stories[0].body=clone(body);
+  const result=saveSnapshot(root,req,stage);
+  assert.deepEqual(result.state.programs[0].body,body);assert.deepEqual(result.state.stories[0].body,body);
+  const app=fs.readFileSync(path.join(repo,'tools/content-manager/app.js'),'utf8');
+  assert.match(app,/class:'document-surface'/);assert.match(app,/class:'document-toolbar'/);assert.match(app,/class:'document-page'/);
+  assert.match(app,/imageInput\.addEventListener\('change'/);assert.match(app,/before\.cloneContents\(\)/);
+  assert.doesNotMatch(app,/class:'rich-block'/);assert.doesNotMatch(app,/class:'rich-toolbar'/);
 });
