@@ -43,7 +43,7 @@
     return [...new Set(occurrences(program).flatMap(event => [event.startDate.slice(0, 4), (event.endDate || event.startDate).slice(0, 4)]))].join(' / ');
   }
   function isOnline(program) {
-    return program.mapMode === 'online' || program.section === 'Virtual';
+    return program.section === 'Virtual' || program.section === 'Publications';
   }
   function isMapProgram(program) { return program.section !== 'Publications'; }
   function hasCoordinates(venue) {

@@ -261,7 +261,7 @@ function selectPanel(panel){
 }
 function newRecord(){
   const today=new Date().toISOString().slice(0,10);let p;
-  if(S.panel==='programs')p={title:'',slug:'',startDate:today,section:'IRL',mapMode:'physical',tags:[],venue:{name:'',address:'',city:'',country:''},description:'',body:[],artists:[],images:[],showOnHome:true};
+  if(S.panel==='programs')p={title:'',slug:'',startDate:today,section:'IRL',tags:[],venue:{name:'',address:'',city:'',country:''},description:'',body:[],artists:[],images:[],showOnHome:true};
   else p={title:'',slug:'',category:'',date:dateDisplay(today),publishedAt:today,read:'',tags:[],author:'UAAD',image:'',excerpt:'',complete:true,body:[]};
   S.data[S.panel].push(p);S.selected=p;dirty();render();$('title-field')?.focus();
 }
@@ -397,19 +397,16 @@ function venueOptions(p){
 }
 function venueEditor(p){
   let v=p.venue;if(!v||typeof v!=='object'){v={name:''};}
-  const mapped=p.section!=='Publications'&&p.section!=='Virtual'&&p.mapMode!=='online';
+  const mapped=p.section==='IRL';
   const pool=venueOptions(p).filter(v=>!mapped||Array.isArray(v.coordinates));
   const reuse=choice('Reuse a previous venue','',[['','Enter or edit venue below'],...pool.map((v,i)=>[String(i),v.name+(v.address?' — '+v.address:'')])],value=>{
     if(value==='')return;const next=clone(pool[Number(value)]);delete next.displayName;p.venue=next;dirty();rerender();
   });
-  const mapMode=choice('Map view',p.section==='Virtual'?'online':p.mapMode||'physical',[['physical','Physical map'],['online','Online projects']],val=>{
-    p.mapMode=val;if(!p.venue.coordinates?.every(Number.isFinite))delete p.venue.coordinates;dirty();rerender();
-  },{disabled:p.section!=='IRL',hint:p.section==='Virtual'?'Virtual programs use the online map.':p.section==='Publications'?'Publications do not appear on the map.':'Choose the map mode for this program.'});
   const coordinate=(i,label,min,max)=>field(label,Number.isFinite(v.coordinates?.[i])?v.coordinates[i]:'',value=>{
     const current=Array.isArray(v.coordinates)?v.coordinates.slice():[null,null];current[i]=value.trim()===''?null:Number(value);
     if(current.every(x=>x===null))delete v.coordinates;else v.coordinates=current;dirty();
   },{type:'number',step:'any',min,max,hint:i===0?'Paste the first number from your map coordinates.':'Paste the second number from your map coordinates.'});
-  return [mapMode,reuse,prop('Venue / platform name',v,'name'),
+  return [reuse,prop('Venue / platform name',v,'name'),
     mapped?[
       prop('Street address',v,'address',{omitEmpty:true}),row(prop('City',v,'city',{omitEmpty:true}),prop('Country',v,'country',{omitEmpty:true})),
       row(coordinate(0,'Latitude',-90,90),coordinate(1,'Longitude',-180,180)),
@@ -481,15 +478,15 @@ function advanced(record,kind){
 function programEditor(p){
   const basic=[
     field('Title',p.title,v=>setTitle(p,v),{id:'title-field'}),slugField(p),
-    choice('Program format',p.section,[['IRL','IRL / In-person'],['Virtual','Virtual'],['Publications','Publication']],value=>{
+    choice('Program format',p.section,[['IRL','IRL'],['Virtual','Virtual'],['Publications','Publication']],value=>{
       p.section=value;
-      if(value==='Virtual')p.mapMode='online';
-      else if(value==='IRL')p.mapMode='physical';
-      else delete p.mapMode;
+      if(Object.prototype.hasOwnProperty.call(p,'mapMode')){
+        if(value==='IRL')p.mapMode='physical';else if(value==='Virtual')p.mapMode='online';else delete p.mapMode;
+      }
       if(value!=='IRL'&&!p.venue?.coordinates?.every(Number.isFinite)&&p.venue)delete p.venue.coordinates;
       dirty();rerender();
     }),tagField(p),...datesEditor(p),
-    prop('Event / publication URL',p,'url',{type:'url',omitEmpty:true}),check('External link',p.externalLink,v=>put(p,'externalLink',v))
+    prop('URL',p,'url',{type:'url',omitEmpty:true})
   ];
   const content=[
     prop('Short description (homepage / map / archive cards)',p,'description',{multiline:true,rows:4,hint:'Keep this concise. It is separate from the full program detail below.'}),

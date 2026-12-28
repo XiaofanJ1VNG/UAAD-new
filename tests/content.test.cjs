@@ -124,3 +124,15 @@ test('site entry points load shared content logic and scripts parse', () => {
   for (const name of ['program-data.js','footprints.js','collaboration-data.js']) assert.doesNotThrow(()=>new Function(read(name)),name);
   assert.doesNotMatch(read('footprints.js'),/fetch\('venues\.json'\)/);
 });
+
+test('program format determines map type, without adding publications to footprints',()=>{
+  assert.equal(C.isOnline({section:'IRL',mapMode:'online'}),false);
+  assert.equal(C.isOnline({section:'Virtual',mapMode:'physical'}),true);
+  assert.equal(C.isOnline({section:'Publications'}),true);
+  assert.equal(C.isMapProgram({section:'Publications'}),false);
+  assert.ok(C.programsForSite(programs,mapData).filter(p=>p.section==='IRL').every(p=>!C.isOnline(p)));
+  assert.ok(C.programsForSite(programs,mapData).filter(p=>p.section==='Virtual').every(p=>C.isOnline(p)));
+  assert.ok(programs.filter(p=>p.section==='Publications').every(p=>!Object.hasOwn(mapData.footprintNumbers,p.slug)));
+  const homepage=read('index.html');assert.match(homepage,/id="footprintsTitle">Where We’ve Gathered<\/h2>/);
+  assert.match(homepage,/#footprintsTitle\{font-size:clamp\(26px,9vw,138px\)/);
+});
