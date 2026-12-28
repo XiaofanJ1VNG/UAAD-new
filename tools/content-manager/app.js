@@ -539,6 +539,7 @@ function bodyEditor(record,kind){
   const surface=node('div',{class:'document-surface'});
   const page=node('div',{class:'document-page'});
   const toolbar=node('div',{class:'document-toolbar',role:'toolbar','aria-label':'Document formatting'});
+  const topbar=document.querySelector('.topbar');if(topbar)toolbar.style.setProperty('--document-toolbar-offset',Math.ceil(topbar.getBoundingClientRect().height)+'px');
   let empty=createBodyBlock('paragraph');
   let active=null,saveRange=null;
   const editors=new WeakMap();
