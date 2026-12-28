@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UAAD Content Manager</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<aside class="sidebar">
+  <a class="wordmark" href="/" aria-label="UAAD content manager">UAAD<span>CMS</span></a>
+  <div class="workspace">Underground Art And Design <small>LOCAL WORKSPACE</small></div>
+  <nav aria-label="Content types">
+    <button data-panel="programs" aria-current="page"><span class="nav-symbol">▦</span> Programs <span id="count-programs" class="badge">–</span></button>
+    <button data-panel="stories"><span class="nav-symbol">≡</span> Stories <span id="count-stories" class="badge">–</span></button>
+    <button data-panel="collaborators"><span class="nav-symbol">◎</span> Collaborators</button>
+  </nav>
+  <div class="sidebar-footer"><span class="local-dot"></span> Local only<br><small>Save changes here, then review and publish with GitHub Desktop.</small><button id="reload" class="secondary">Reload files</button></div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><p class="eyebrow">UAAD / WORKSPACE</p><h1>Content manager</h1></div>
+    <div class="top-actions"><button id="home-preview" class="secondary">Preview website ↗</button><button id="preview" class="secondary">Preview item ↗</button><button id="save" class="primary">Save locally</button></div>
+  </header>
+  <div id="notice" class="notice" role="status" aria-live="polite">Opening your local repository…</div>
+  <div id="layout" class="layout">
+    <section id="library" class="library" aria-label="Content overview">
+      <div class="section-heading"><div><p class="eyebrow">CONTENT</p><h2 id="library-title">Programs</h2></div><button id="new" class="primary">+ New</button></div>
+      <label class="search-label">Search <input id="search" type="search" placeholder="Find by title, slug or year"></label>
+      <div id="library-grid" class="card-grid"></div>
+    </section>
+    <section id="editor" class="editor" aria-label="Selected item editor">
+      <div class="empty-state"><span>↖</span><h2>Select a program</h2><p>Open an existing card to edit its content or create a new one.</p></div>
+    </section>
+  </div>
+</main>
+<script src="/cms-rich.js"></script><script src="/app.js"></script>
+</body></html>
