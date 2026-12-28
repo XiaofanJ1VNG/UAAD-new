@@ -46,6 +46,15 @@
     return program.section === 'Virtual' || program.section === 'Publications';
   }
   function isMapProgram(program) { return program.section !== 'Publications'; }
+  function publicationURL(program) {
+    if(program?.section!=='Publications'||typeof program.url!=='string')return null;
+    try{const url=new URL(program.url);return ['https:','http:'].includes(url.protocol)?program.url:null;}catch{return null;}
+  }
+  function publicProgramURL(program){
+    return program.section==='Publications'?(publicationURL(program)||'program.html'):'program-item.html?slug='+encodeURIComponent(program.slug);
+  }
+  function detailPrograms(programs){return programs.filter(isMapProgram);}
+
   function hasCoordinates(venue) {
     return Array.isArray(venue?.coordinates) && venue.coordinates.length === 2 &&
       venue.coordinates.every(Number.isFinite) && Math.abs(venue.coordinates[0]) <= 90 && Math.abs(venue.coordinates[1]) <= 180;
@@ -105,6 +114,7 @@
       slugs.add(slug);
       if (typeof program.title !== 'string' || !program.title.trim()) throw new Error(slug + ': title required');
       if (!['IRL', 'Virtual', 'Publications'].includes(program.section)) throw new Error(slug + ': unsupported section');
+      if (program.section==='Publications'&&!publicationURL(program)) throw new Error(slug + ': publication requires an HTTP(S) URL');
       if (!Array.isArray(program.tags) || program.tags.some(tag => typeof tag !== 'string')) throw new Error(slug + ': tags must be strings');
       if ('year' in program || 'date' in program || 'venueId' in program || 'footprintNumber' in program) throw new Error(slug + ': derived fields must not be authored');
       if ('events' in program) {
@@ -151,7 +161,7 @@
   async function loadCollaborators() { return readJson('collaborators.json'); }
   return {
     validDate, dateLabel, formatRange, occurrences, archiveYear, dateKey, formatProgramDate, formatProgramYear,
-    isOnline, isMapProgram, hasCoordinates, venueKey, normalizeProgram, sortPrograms, programsForSite,
+    isOnline, isMapProgram, publicationURL, publicProgramURL, detailPrograms, hasCoordinates, venueKey, normalizeProgram, sortPrograms, programsForSite,
     footprintPrograms, assignFootprints, validatePrograms, sortStories, loadPrograms, loadStories, loadCollaborators
   };
 });

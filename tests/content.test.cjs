@@ -136,3 +136,26 @@ test('program format determines map type, without adding publications to footpri
   const homepage=read('index.html');assert.match(homepage,/id="footprintsTitle">Where We’ve Gathered<\/h2>/);
   assert.match(homepage,/#footprintsTitle\{font-size:clamp\(26px,9vw,138px\)/);
 });
+
+test('publication records link to their existing external sales URLs and never receive detail links',()=>{
+  const publications=programs.filter(p=>p.section==='Publications');
+  assert.ok(publications.length>=3);
+  for(const publication of publications){
+    assert.equal(C.publicationURL(publication),publication.url);
+    assert.equal(C.publicProgramURL(publication),publication.url);
+    assert.equal(C.isMapProgram(publication),false);
+    assert.ok(!C.footprintPrograms(programs).includes(publication));
+    assert.ok(!C.detailPrograms(programs).includes(publication));
+    assert.ok(!read('sitemap.xml').includes('program-item.html?slug='+publication.slug+'</loc>'));
+    assert.throws(()=>C.validatePrograms([{...publication,url:'javascript:alert(1)'}]),/publication requires an HTTP/);
+  }
+  assert.equal(C.publicProgramURL({section:'Publications',slug:'x',url:'javascript:alert(1)'}),'program.html');
+  assert.equal(C.publicProgramURL({section:'IRL',slug:'test-program'}),'program-item.html?slug=test-program');
+  assert.match(read('program.html'),/UAADContent\.publicProgramURL\(p\)/);
+  assert.match(read('search.html'),/UAADContent\.publicProgramURL\(p\)/);
+  assert.match(read('program-item.html'),/location\.replace\(UAADContent\.publicProgramURL\(item\)\)/);
+  assert.match(read('program-item.html'),/render\(item,UAADContent\.detailPrograms\(all\)\)/);
+  assert.match(read('tools/content-manager/app.js'),/\/preview\/program\.html\?section=Publications&q=/);
+  assert.match(read('index.html'),/data-publication-slug="worlds-unfolding-ideas-and-prompts-for-virtual-world-making"/);
+  assert.match(read('footprints.js'),/UAADContent\.footprintPrograms\(p\)/);
+});

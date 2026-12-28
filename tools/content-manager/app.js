@@ -29,7 +29,7 @@ function button(label,action,kind='mini'){
   return b;
 }
 function isPublished(record=S.selected,kind=S.panel){return !!record&&S.publishedRecords.has(record);}
-function setBusy(value){S.busy=value;$('save').disabled=value||!S.dirty;$('preview').disabled=value||(!S.selected&&S.panel!=='collaborators');$('home-preview').disabled=value;$('new').disabled=value;}
+function setBusy(value){S.busy=value;$('save').disabled=value||!S.dirty;$('preview').disabled=value||(!S.selected&&S.panel!=='collaborators');$('preview').textContent=S.panel==='programs'&&S.selected?.section==='Publications'?'Preview listing ↗':'Preview item ↗';$('home-preview').disabled=value;$('new').disabled=value;}
 function dirty(){S.dirty=true;setBusy(S.busy);notice('Unsaved local edits. Save before publishing.');}
 function put(obj,key,value,{omitEmpty=false}={}){if(omitEmpty&&value==='')delete obj[key];else obj[key]=value;dirty();}
 function field(label,value,update,opts={}){
@@ -216,7 +216,7 @@ async function preview(item){
   try{
     await api('/api/preview',snapshot());
     let url='/preview/';
-    if(item&&S.selected&&S.panel==='programs') url='/preview/program-item.html?slug='+encodeURIComponent(S.selected.slug);
+    if(item&&S.selected&&S.panel==='programs') url=S.selected.section==='Publications'?'/preview/program.html?section=Publications&q='+encodeURIComponent(S.selected.title):'/preview/program-item.html?slug='+encodeURIComponent(S.selected.slug);
     if(item&&S.selected&&S.panel==='stories') url='/preview/story.html?slug='+encodeURIComponent(S.selected.slug);
     if(item&&S.panel==='collaborators')url='/preview/collaboration.html';
     popup.location.href=url;notice('Preview generated from your current local edits. Nothing has been published.','success');
@@ -487,7 +487,7 @@ function programEditor(p){
       if(value!=='IRL'&&!p.venue?.coordinates?.every(Number.isFinite)&&p.venue)delete p.venue.coordinates;
       dirty();rerender();
     }),tagField(p),...datesEditor(p),
-    prop('URL',p,'url',{type:'url',omitEmpty:true})
+    prop('URL',p,'url',{type:'url',omitEmpty:true,hint:p.section==='Publications'?'Public listing links directly to this external publication URL.':''})
   ];
   const content=[
     prop('Short description (homepage / map / archive cards)',p,'description',{multiline:true,rows:4,hint:'Keep this concise. It is separate from the full program detail below.'}),
