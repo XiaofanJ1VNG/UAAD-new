@@ -140,7 +140,7 @@ test('the reorder operation moves the complete original item and leaves unrelate
   const app=fs.readFileSync(path.join(repo,'tools/content-manager/app.js'),'utf8');
   assert.match(app,/reorderDrag\(a,artists,index\)/);assert.match(app,/reorderDrag\(gridItem,images,index\)/);
   assert.match(app,/reorderDrag\(row,body,index,/);assert.match(app,/p\.events,index\)/);assert.match(app,/groups,i\)/);
-  assert.match(app,/reorderDrag\(wrapper,items,index\)/);assert.match(app,/entries,i\)/);
+  assert.match(app,/reorderDrag\(wrapper,items,index\)/);assert.match(app,/reorderDrag\(li,entries,i,/);
   assert.match(app,/handle\.setPointerCapture/);assert.doesNotMatch(app,/container\.draggable=true/);
 });
 test('project credits hide absent fields and preserve real credits',()=>{
