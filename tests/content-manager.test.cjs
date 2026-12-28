@@ -211,3 +211,25 @@ test('reorder grip offers keyboard sorting while cards use a single remove butto
   const css=fs.readFileSync(path.join(repo,'tools/content-manager/styles.css'),'utf8');
   assert.match(css,/\.nested>\.nested-head,\.gallery-grid \.nested>\.nested-head,\.artists-edit-grid>\.nested>\.nested-head\{flex-wrap:nowrap/);
 });
+
+test('pointer insertion boundaries produce the exact reorder from either direction',()=>{
+  const {insertionIndex,insertionSide,moveArrayItem,pointerDistance}=require('../tools/content-manager/app.js');
+  const original=['A','B','C','D'];
+  const move=(from,target,after)=>{const items=original.slice();moveArrayItem(items,from,insertionIndex(from,target,after,items.length));return items;};
+  assert.deepEqual(move(0,2,false),['B','A','C','D']);
+  assert.deepEqual(move(0,2,true),['B','C','A','D']);
+  assert.deepEqual(move(3,1,false),['A','D','B','C']);
+  assert.deepEqual(move(3,1,true),['A','B','D','C']);
+  assert.deepEqual(move(1,2,false),original);
+  assert.deepEqual(move(2,1,true),original);
+  assert.deepEqual(move(0,3,true),['B','C','D','A']);
+  assert.deepEqual(move(3,0,false),['D','A','B','C']);
+  assert.equal(insertionIndex(1,-1,false,4),-1);
+  const rect={left:100,right:200,top:50,bottom:130,width:100,height:80};
+  assert.equal(insertionSide(rect,110,120,true),false);assert.equal(insertionSide(rect,190,60,true),true);
+  assert.equal(insertionSide(rect,190,55,false),false);assert.equal(insertionSide(rect,110,120,false),true);
+  assert.equal(pointerDistance(rect,209,120),9);
+  const code=fs.readFileSync(path.join(repo,'tools/content-manager/app.js'),'utf8');
+  assert.match(code,/class:'reorder-insertion-marker'/);assert.match(code,/insertionIndex\(index,target.index,active.after,array.length\)/);
+  assert.doesNotMatch(code,/classList.add\('drop-target'\)/);
+});

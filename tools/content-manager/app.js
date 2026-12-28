@@ -287,6 +287,27 @@ function moveArrayItem(array,from,to){
      from<0||to<0||from>=array.length||to>=array.length||from===to)return false;
   array.splice(to,0,array.splice(from,1)[0]);return true;
 }
+// Turn a visible before/after boundary into the final index after the source is removed.
+function insertionIndex(from,target,after,length){
+  if(![from,target,length].every(Number.isInteger)||length<1||from<0||target<0||from>=length||target>=length)return -1;
+  const boundary=target+(after?1:0);
+  return boundary-(from<boundary?1:0);
+}
+function insertionSide(rect,x,y,horizontal){
+  return horizontal?x>=rect.left+rect.width/2:y>=rect.top+rect.height/2;
+}
+function pointerDistance(rect,x,y){
+  const dx=Math.max(rect.left-x,0,x-rect.right),dy=Math.max(rect.top-y,0,y-rect.bottom);return Math.hypot(dx,dy);
+}
+function horizontalReorder(item){
+  const parent=item.parentElement;if(!parent)return false;
+  if(parent.classList.contains('tag-chips'))return true;
+  if(parent.classList.contains('gallery-grid')||parent.classList.contains('artists-edit-grid')){
+    const columns=getComputedStyle(parent).gridTemplateColumns.trim().split(/\s+/);
+    return columns.length>1;
+  }
+  return false;
+}
 function reorderDrag(container,array,index,onMoved=()=>{dirty();rerender();}){
   reorderTargets.set(container,{array,index});
   const handle=node('button',{type:'button',class:'drag-handle',text:'⠿',title:'Drag to reorder, or focus and use arrow keys.','aria-label':'Reorder item '+(index+1)+' using arrow keys or drag'});
@@ -300,16 +321,34 @@ function reorderDrag(container,array,index,onMoved=()=>{dirty();rerender();}){
     const next=[...document.querySelectorAll('.drag-handle')].find(el=>{const data=reorderHandles.get(el);return data?.array===array&&data.index===to;});next?.focus();
   });
   let active=null;
-  const clearTarget=()=>{active?.target?.classList.remove('drop-target');if(active)active.target=null;};
+  const clearTarget=()=>{if(active){active.marker?.remove();active.marker=null;active.target=null;active.after=false;}};
   function findTarget(x,y){
     let element=document.elementFromPoint(x,y);
     while(element){const data=reorderTargets.get(element);if(data?.array===array)return element;element=element.parentElement;}
-    return null;
+    // A pointer can be in the gap between cards, rather than over a card. Pick the
+    // nearest item only within the group's immediate vicinity, never another list.
+    let nearest=null,distance=28;
+    for(const candidate of container.parentElement?.children||[]){
+      const data=reorderTargets.get(candidate);if(data?.array!==array)continue;
+      const d=pointerDistance(candidate.getBoundingClientRect(),x,y);
+      if(d<distance){nearest=candidate;distance=d;}
+    }
+    return nearest;
   }
   function highlight(){
     const next=findTarget(active.x,active.y);
-    if(next===active.target)return;
-    clearTarget();active.target=next;if(next&&next!==container)next.classList.add('drop-target');
+    if(!next){clearTarget();return;}
+    const target=reorderTargets.get(next),rect=next.getBoundingClientRect(),horizontal=horizontalReorder(next);
+    const after=insertionSide(rect,active.x,active.y,horizontal);
+    if(insertionIndex(index,target.index,after,array.length)===index){clearTarget();return;}
+    active.target=next;active.after=after;
+    if(!active.marker){active.marker=node('div',{class:'reorder-insertion-marker','aria-hidden':'true'});document.body.append(active.marker);}
+    const marker=active.marker;
+    // The line is a fixed overlay, so the target layout never shifts during drag.
+    marker.style.left=(horizontal?(after?rect.right+2:rect.left-5):rect.left)+'px';
+    marker.style.top=(horizontal?rect.top:(after?rect.bottom+2:rect.top-5))+'px';
+    marker.style.width=(horizontal?3:rect.width)+'px';
+    marker.style.height=(horizontal?rect.height:3)+'px';
   }
   function scrolling(){
     if(!active?.moving)return;
@@ -319,10 +358,12 @@ function reorderDrag(container,array,index,onMoved=()=>{dirty();rerender();}){
   }
   function finish(event,commit){
     if(!active||event.pointerId!==active.pointerId)return;
+    if(commit&&active.moving){active.x=event.clientX;active.y=event.clientY;highlight();}
     const target=active.target&&reorderTargets.get(active.target);const moving=active.moving;
+    const to=target?.array===array?insertionIndex(index,target.index,active.after,array.length):-1;
     clearTarget();cancelAnimationFrame(active.frame||0);container.classList.remove('dragging');handle.classList.remove('held');
     active=null;S.drag=null;if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);
-    if(commit&&moving&&target?.array===array&&moveArrayItem(array,index,target.index))onMoved();
+    if(commit&&moving&&moveArrayItem(array,index,to))onMoved();
   }
   handle.addEventListener('pointerdown',event=>{
     if(S.busy||S.drag||array.length<2||!event.isPrimary||event.button!==0)return;
@@ -759,7 +800,7 @@ function collaboratorEditor(record){
     advanced(record,'collaborators')
   ]);
 }
-if(typeof module==='object'&&module.exports){module.exports={moveArrayItem,tagKey,knownTags,tagSuggestions,appendTag,createBodyBlock,insertBodyBlock,writeRichRuns};return;}
+if(typeof module==='object'&&module.exports){module.exports={moveArrayItem,insertionIndex,insertionSide,pointerDistance,tagKey,knownTags,tagSuggestions,appendTag,createBodyBlock,insertBodyBlock,writeRichRuns};return;}
 document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>selectPanel(b.dataset.panel)));
 $('search').addEventListener('input',renderLibrary);
 $('new').addEventListener('click',()=>{if(!S.busy)newRecord();});
