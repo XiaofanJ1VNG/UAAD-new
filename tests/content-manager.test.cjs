@@ -110,3 +110,46 @@ test('new rich body renderer and all editor scripts parse',()=>{
   const html=fs.readFileSync(path.join(repo,'tools/content-manager/index.html'),'utf8');
   assert.match(html,/id="library-grid"/);assert.match(html,/id="editor"/);
 });
+
+test('legacy introduction migrates once, preserving original paragraphs and coexisting body',()=>{
+  const {migrateProgramIntroduction}=require('../rich-content.js');
+  const plain='First paragraph.\n\nSecond paragraph.\nLine break.';
+  const record={title:'Program',introduction:plain,description:'Short description'};
+  assert.ok(migrateProgramIntroduction(record));
+  assert.deepEqual(record.body,[{type:'paragraph',text:plain,legacyIntroduction:true}]);
+  assert.equal(record.introduction,undefined);
+  assert.equal(record.description,'Short description');
+  assert.equal(migrateProgramIntroduction(record),false);
+  const distinct={introduction:plain,body:[{type:'image',src:'images/a.jpg'},{type:'paragraph',text:'New copy'}]};
+  const before=clone(distinct);assert.equal(migrateProgramIntroduction(distinct),false);assert.deepEqual(distinct,before);
+  const duplicate={introduction:plain,body:[{type:'paragraph',runs:[{text:plain}]}]};
+  assert.ok(migrateProgramIntroduction(duplicate));assert.equal(duplicate.introduction,undefined);assert.equal(duplicate.body.length,1);
+  const blank={introduction:''};assert.ok(migrateProgramIntroduction(blank));assert.equal(blank.introduction,undefined);
+  const actual=JSON.parse(fs.readFileSync(path.join(repo,'programs.json'),'utf8'));
+  assert.ok(actual.some(p=>p.body?.some(b=>b.legacyIntroduction)));
+  assert.ok(actual.find(p=>p.slug==='frankfurt-helmet-louzhang').body[0].text.includes('\n\n'));
+});
+test('the reorder operation moves the complete original item and leaves unrelated lists unchanged',()=>{
+  const {moveArrayItem}=require('../tools/content-manager/app.js');
+  const item={name:'A',unknown:{preserve:true}}, second={name:'B'}, third={name:'C'};
+  const array=[item,second,third],unrelated=[{name:'Z'}];
+  assert.ok(moveArrayItem(array,0,2));assert.deepEqual(array,[second,third,item]);assert.equal(array[2],item);
+  assert.ok(moveArrayItem(array,2,0));assert.deepEqual(array,[item,second,third]);
+  for(const [from,to] of [[0,0],[-1,0],[1,99],[0,1.5]])assert.equal(moveArrayItem(array,from,to),false);
+  assert.deepEqual(unrelated,[{name:'Z'}]);
+  const app=fs.readFileSync(path.join(repo,'tools/content-manager/app.js'),'utf8');
+  assert.match(app,/reorderDrag\(a,artists,index\)/);assert.match(app,/reorderDrag\(gridItem,images,index\)/);
+  assert.match(app,/reorderDrag\(wrapper,body,index\)/);assert.match(app,/p\.events,index\)/);assert.match(app,/groups,i\)/);
+  assert.match(app,/reorderDrag\(wrapper,items,index\)/);assert.match(app,/entries,i\)/);
+  assert.match(app,/handle\.setPointerCapture/);assert.doesNotMatch(app,/container\.draggable=true/);
+});
+test('project credits hide absent fields and preserve real credits',()=>{
+  const {programCredits}=require('../rich-content.js');
+  const actual=JSON.parse(fs.readFileSync(path.join(repo,'programs.json'),'utf8'));
+  assert.deepEqual(programCredits(actual.find(p=>p.slug==='humanoid-fall-flat')),[['UAAD role','Co-organizer and curator']]);
+  assert.deepEqual(programCredits(actual.find(p=>p.slug==='transcending-boundaries')),[['Curator','Amy Jiang'],['Partner / collaborator','Arttoss']]);
+  assert.deepEqual(programCredits({role:' ',curator:null}),[]);
+  const page=fs.readFileSync(path.join(repo,'program-item.html'),'utf8');
+  assert.ok(page.indexOf('project.append(intro)')<page.indexOf('project.append(section)'));
+  assert.match(page,/if\(credits\.length\)/);
+});

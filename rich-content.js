@@ -52,12 +52,34 @@
     }catch{}
     return null;
   }
+  // Convert the old plain introduction without changing its text or replacing an existing rich body.
+  function migrateProgramIntroduction(program) {
+    if (!Object.prototype.hasOwnProperty.call(program,'introduction') || typeof program.introduction!=='string') return false;
+    const introduction=program.introduction;
+    if (!introduction) { delete program.introduction; return true; }
+    if (Array.isArray(program.body)&&program.body.length) {
+      // Older editors may have left a separate, non-displayed introduction alongside the rich body.
+      // Remove it only if the body contains the identical text; otherwise keep it in Advanced JSON.
+      if (program.body.some(block=>block?.type==='paragraph'&&!block.html&&
+          (Array.isArray(block.runs)?block.runs.map(run=>run.text||'').join(''):block.text)===introduction)) {
+        delete program.introduction; return true;
+      }
+      return false;
+    }
+    if (program.body!==undefined&&!Array.isArray(program.body)) return false;
+    program.body=[{type:'paragraph',text:introduction,legacyIntroduction:true}];
+    delete program.introduction;
+    return true;
+  }
+  function programCredits(program) {
+    return [['UAAD role',program.role],['Curator',program.curator],['Partner / collaborator',program.partner]].filter(([,value])=>typeof value==='string'&&value.trim());
+  }
   function render(target,blocks) {
     for(const part of blocks||[]){
       if(!part)continue;
       const type=part.type;
       if(['heading','paragraph','quote'].includes(type)){
-        const element=el(type==='heading'?'h2':type==='quote'?'blockquote':'p');renderInline(element,part);target.append(element);
+        const element=el(type==='heading'?'h2':type==='quote'?'blockquote':'p');renderInline(element,part);if(part.type==='paragraph'&&part.legacyIntroduction===true)element.classList.add('legacy-introduction');target.append(element);
       }else if(type==='list'&&Array.isArray(part.items)){
         const list=el(part.ordered?'ol':'ul');
         for(const item of part.items){const li=el('li');if(Array.isArray(item))renderRuns(li,item);else li.textContent=String(item??'');list.append(li);}
@@ -79,5 +101,7 @@
     }
     return target;
   }
-  root.UAADRichContent={render,renderInline,renderRuns,linkURL,mediaURL};
+  const api={render,renderInline,renderRuns,linkURL,mediaURL,migrateProgramIntroduction,programCredits};
+  root.UAADRichContent=api;
+  if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

@@ -25,7 +25,6 @@
     "showOnHome": true,
     "url": "https://luma.com/v77g2ygo",
     "description": "Presented by UAAD at MESH_ARTS, a group exhibition exploring biological systems, industrial materials, and ecological transformation through sculpture, scent, moving image, and computational media.",
-    "introduction": "Presented by UAAD at MESH_ARTS, The Substrate of Extraction brought biotechnology, sculpture, scent, moving image, and computational media into dialogue. Through cultured meat, microplastics, mealworms, and biological remains, the works examined how matter carries traces of industrial production, resource extraction, and ecological transformation. The exhibition asked what larger systems become visible when we attend to their smallest traces. Supported by the Agency for Cultural Affairs, Government of Japan; Japan Arts Council; CG-ARTS; WAN: Art & Tech Creators Global Network; and Japan Creator Support Fund.",
     "role": "Organizer",
     "artists": [
       {
@@ -168,7 +167,14 @@
         "alt": "The Substrate of Extraction exhibition photograph 27"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented by UAAD at MESH_ARTS, The Substrate of Extraction brought biotechnology, sculpture, scent, moving image, and computational media into dialogue. Through cultured meat, microplastics, mealworms, and biological remains, the works examined how matter carries traces of industrial production, resource extraction, and ecological transformation. The exhibition asked what larger systems become visible when we attend to their smallest traces. Supported by the Agency for Cultural Affairs, Government of Japan; Japan Arts Council; CG-ARTS; WAN: Art & Tech Creators Global Network; and Japan Creator Support Fund.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Humanoid: Fall Flat",
@@ -194,7 +200,6 @@
     "section": "IRL",
     "url": "https://uaad.art/humanoid-fall-flat/",
     "description": "A playful and critical exploration of robotic failure, automation, and the gap between technological promises and lived realities, featuring artist talks, kinetic installations, live performance, and a participatory online archive.",
-    "introduction": "Co-organized by UAAD and Creative Coding NYC at Hex House, *Humanoid: Fall Flat* turned robotic failures, glitches, and breakdowns into material for artistic experimentation and collective inquiry. Through kinetic installations, robotic performance, artist talks, and an interactive online archive, the program explored the gap between the promises of automation and the messy realities of machines in the physical world. Blending humor with critical reflection, the event questioned the hidden labor, infrastructures, and ideologies sustaining our increasingly automated future. The evening also featured audience voting, music, a raffle, and a community gathering celebrating four years of UAAD and three years of Creative Coding NYC.",
     "role": "Co-organizer and curator",
     "artists": [
       {
@@ -332,7 +337,14 @@
         "alt": "Humanoid: Fall Flat event photograph 24"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Co-organized by UAAD and Creative Coding NYC at Hex House, *Humanoid: Fall Flat* turned robotic failures, glitches, and breakdowns into material for artistic experimentation and collective inquiry. Through kinetic installations, robotic performance, artist talks, and an interactive online archive, the program explored the gap between the promises of automation and the messy realities of machines in the physical world. Blending humor with critical reflection, the event questioned the hidden labor, infrastructures, and ideologies sustaining our increasingly automated future. The evening also featured audience voting, music, a raffle, and a community gathering celebrating four years of UAAD and three years of Creative Coding NYC.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "ORBIT",
@@ -358,7 +370,6 @@
     ],
     "url": "https://abronsartscenter.org/programs/orbit",
     "description": "A live performance showcase presented by In Motion (ITP, Tisch) and supported by UAAD, bringing movement and emerging technologies into dialogue.",
-    "introduction": "Presented by In Motion (ITP, Tisch) and supported by UAAD, ORBIT brought artists, designers, engineers, and technologists together for a live performance showcase at Abrons Arts Center. Selected through an open call, the works explored how bodies, systems, and tools affect one another, treating connection as both a performance theme and a community practice.",
     "role": "Supporting organization",
     "artists": [
       {
@@ -504,7 +515,14 @@
         "alt": "ORBIT gallery photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented by In Motion (ITP, Tisch) and supported by UAAD, ORBIT brought artists, designers, engineers, and technologists together for a live performance showcase at Abrons Arts Center. Selected through an open call, the works explored how bodies, systems, and tools affect one another, treating connection as both a performance theme and a community practice.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "(Dis)consent: A Night of Performance and Installations",
@@ -529,7 +547,6 @@
     ],
     "url": "https://luma.com/g2um2bai",
     "description": "A night of performance and interactive installations questioning how consent is negotiated across bodies, algorithms, and ecological systems.",
-    "introduction": "Presented by MESH_ARTS and UAAD, (Dis)consent brought performances, interactive installations, and live generative media into dialogue. Visitors could command bodies, contribute data, alter generated images, and participate in speculative ecological systems. The program asked whether refusal, withdrawal, and renegotiation remain possible once we are already embedded in a system.",
     "artists": [
       {
         "name": "Katherine Helen Fisher",
@@ -611,7 +628,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented by MESH_ARTS and UAAD, (Dis)consent brought performances, interactive installations, and live generative media into dialogue. Visitors could command bodies, contribute data, alter generated images, and participate in speculative ecological systems. The program asked whether refusal, withdrawal, and renegotiation remain possible once we are already embedded in a system.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Worlds Adrift: UAAD x Creative Code Art",
@@ -634,7 +658,6 @@
     ],
     "url": "",
     "description": "An evening of live A/V performances and video works tracing frequencies, ruptures, and worlds in transit.",
-    "introduction": "Co-organized by Creative Code Art and UAAD, Worlds Adrift assembled artists from around the world for a temporary environment of video, sound, and live A/V performance. The works moved between geographies, languages, and natural and artificial systems, allowing images and sounds to overlap before dispersing.",
     "artists": [
       {
         "name": "MF Clarke",
@@ -762,7 +785,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Co-organized by Creative Code Art and UAAD, Worlds Adrift assembled artists from around the world for a temporary environment of video, sound, and live A/V performance. The works moved between geographies, languages, and natural and artificial systems, allowing images and sounds to overlap before dispersing.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Attention // Distraction",
@@ -785,7 +815,6 @@
     ],
     "url": "https://luma.com/gdfd42e4",
     "description": "A two-day UAAD program exploring how attention is shaped and contested by digital culture, with approximately 250 visitors.",
-    "introduction": "Presented by UAAD at The Blanc, Attention // Distraction examined the forces that direct our attention and the things left outside the frame. Interactive installations, net art, XR, artist-made games, algorithmic systems, live performance, and talks treated distraction as a tool for refusal, interference, and subversion.",
     "artists": [
       {
         "name": "Sam Lavigne",
@@ -965,7 +994,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented by UAAD at The Blanc, Attention // Distraction examined the forces that direct our attention and the things left outside the frame. Interactive installations, net art, XR, artist-made games, algorithmic systems, live performance, and talks treated distraction as a tool for refusal, interference, and subversion.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "FLORA Soirées",
@@ -999,7 +1035,6 @@
     ],
     "url": "",
     "description": "Four community events at FLORA HQ, with interactive installations curated by UAAD to bring artists and audiences together through shared participation.",
-    "introduction": "Across Hortus Apertus, Bacchanalia, Nexus, Inside the Studio, Amy Xiaofan Jiang, Director of UAAD, curated interactive installations for 4 FLORA’s community events. The programs brought creative practices into a social setting, inviting guests to encounter artworks through participation, conversation, and collective play.\n\nUAAD’s role: curation of interactive installations.",
     "role": "Interactive installation curation",
     "artists": [
       {
@@ -1150,7 +1185,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Across Hortus Apertus, Bacchanalia, Nexus, Inside the Studio, Amy Xiaofan Jiang, Director of UAAD, curated interactive installations for 4 FLORA’s community events. The programs brought creative practices into a social setting, inviting guests to encounter artworks through participation, conversation, and collective play.\n\nUAAD’s role: curation of interactive installations.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Frankfurt Helmet + Louzhang",
@@ -1173,7 +1215,6 @@
     ],
     "url": "",
     "description": "UAAD supported local promotion for Frankfurt Helmet and Louzhang-lz’s Brooklyn show, connecting the artists with New York’s modular music community and bringing UAAD community members into the audience.",
-    "introduction": "UAAD supported local promotion for Frankfurt Helmet and Louzhang-lz’s Brooklyn show, connecting their Shanghai-rooted electronic practices with New York’s modular music community. Through outreach within that scene and UAAD’s own network, UAAD helped build the audience for a sold-out night, with many UAAD community members attending.\n\nCurated by Louzhang-lz, the program reunited two close friends with distinct audiovisual practices. Frankfurt Helmet, the duo of drummer Romna and sound artist Yufei, combines atmospheric modular synthesis with precise mechanical rhythms. Los Angeles-based musician, DJ, and film composer Louzhang-lz draws on research into ritual cultures across the Far East, connecting sounds gathered in Southwest China with contemporary electronic composition.\n\nUAAD’s role: local promotion and community outreach.",
     "role": "Local promotion and community outreach",
     "artists": [
       {
@@ -1233,7 +1274,14 @@
         "alt": "Frankfurt Helmet + Louzhang gallery photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "UAAD supported local promotion for Frankfurt Helmet and Louzhang-lz’s Brooklyn show, connecting their Shanghai-rooted electronic practices with New York’s modular music community. Through outreach within that scene and UAAD’s own network, UAAD helped build the audience for a sold-out night, with many UAAD community members attending.\n\nCurated by Louzhang-lz, the program reunited two close friends with distinct audiovisual practices. Frankfurt Helmet, the duo of drummer Romna and sound artist Yufei, combines atmospheric modular synthesis with precise mechanical rhythms. Los Angeles-based musician, DJ, and film composer Louzhang-lz draws on research into ritual cultures across the Far East, connecting sounds gathered in Southwest China with contemporary electronic composition.\n\nUAAD’s role: local promotion and community outreach.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Neuromantics",
@@ -1258,7 +1306,6 @@
     ],
     "url": "https://www.uaad.art/neuromantics",
     "description": "A playable Soho exhibition of artist-made games, XR, live interfaces, and moving-image works.",
-    "introduction": "Co-curated with Danielle Paterson, Neuromantics turned a Soho loft into a playable ecosystem. Artists created worlds with their own rules, some open and others unlocked through collaboration, exchange, or participation. Visitors shaped what each work revealed, while evening live sets activated the space through audio interfaces and experimental sound.",
     "artists": [
       {
         "name": "Aurora Mititelu",
@@ -1448,7 +1495,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Co-curated with Danielle Paterson, Neuromantics turned a Soho loft into a playable ecosystem. Artists created worlds with their own rules, some open and others unlocked through collaboration, exchange, or participation. Visitors shaped what each work revealed, while evening live sets activated the space through audio interfaces and experimental sound.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "nodes: i x Processing Foundation x ARTIFICE",
@@ -1475,7 +1529,6 @@
     ],
     "url": "https://luma.com/node1",
     "description": "An evening of talk, installation, and live coding performances connecting nodes:i, Processing, Artifice, and UAAD.",
-    "introduction": "An evening at NYU Tandon at The Yard exploring creative tools, resource networks, and cultural infrastructure. Presented with Artifice, Processing Foundation, and UAAD, the program brought a talk by Moon Davé together with installation and live coded performances.",
     "artists": [
       {
         "name": "elekhlekha อีเหละเขละขละ (Kengchakaj and Nitcha)",
@@ -1559,7 +1612,14 @@
         "type": "video"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "An evening at NYU Tandon at The Yard exploring creative tools, resource networks, and cultural infrastructure. Presented with Artifice, Processing Foundation, and UAAD, the program brought a talk by Moon Davé together with installation and live coded performances.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "TechnoMirage NYC",
@@ -1585,7 +1645,6 @@
     ],
     "url": "https://www.index-space.org/programming/technomirage-evt-puPS2VXN79iEqXF",
     "description": "An in-person gathering at Index NYC exploring AI and speculative futures through conversation, a workshop, installations, and performance.",
-    "introduction": "Co-organized by UAAD and Liminal at Index NYC, TechnoMirage asked what stories AI erases and how artists might reclaim them. The gathering brought panel discussion, a workshop, installations, and performance into a shared inquiry about speculative futures and creative agency.",
     "artists": [
       {
         "name": "Carrie Sijia Wang",
@@ -1675,7 +1734,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Co-organized by UAAD and Liminal at Index NYC, TechnoMirage asked what stories AI erases and how artists might reclaim them. The gathering brought panel discussion, a workshop, installations, and performance into a shared inquiry about speculative futures and creative agency.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "connect → collide → collab",
@@ -1699,7 +1765,6 @@
     ],
     "url": "https://www.uaad.art/post/connect-collide-collab-a-cross-disciplinary-matchmaking-gathering-for-multimedia-creators",
     "description": "A cross-disciplinary gathering for sharing work in progress, meeting collaborators, and developing ideas together.",
-    "introduction": "Co-organized by Amy Xiaofan Jiang, Caren Wenqing Ye, and Aurora Zhaoqing Chen, connect → collide → collab created space for artists, designers, coders, writers, performers, and curators to share work in progress. The gathering focused on meeting potential collaborators and developing ideas together, without the pressure of a finished showcase.\n\nCreative introductions and idea sharing were accompanied by a DJ set by Zaqi and a creative headshot session by Raven.",
     "artists": [
       {
         "name": "Zaqi",
@@ -1799,7 +1864,14 @@
         "alt": "connect → collide → collab, event photograph 23"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Co-organized by Amy Xiaofan Jiang, Caren Wenqing Ye, and Aurora Zhaoqing Chen, connect → collide → collab created space for artists, designers, coders, writers, performers, and curators to share work in progress. The gathering focused on meeting potential collaborators and developing ideas together, without the pressure of a finished showcase.\n\nCreative introductions and idea sharing were accompanied by a DJ set by Zaqi and a creative headshot session by Raven.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "[EX UTERO] as part of ARTIFICE 004 BLACKBOX",
@@ -1823,7 +1895,6 @@
     ],
     "url": "https://www.uaad.art/post/uaad-and-artifice-present-ex-utero-at-culturehub-a-sequence-of-immersive-acts-in-a-post-apocalypt",
     "description": "A sequential new media performance at ARTIFICE 004 that staged collapse as a site of new beginnings.",
-    "introduction": "The apocalypse has arrived. Final cries are swallowed in liquid ruin. Time fractures, collapses, and disappears. No origin, no inherited form. Life no longer emerges from the womb but through rupture, mutation, and synthetic gestation. [Ex Utero], Latin for \"outside the womb\" or \"beyond the uterus,\" is rebirth without a blueprint—an existence forged in the breakdown of structures, where form is never fixed, only recombined. [Ex Utero] showcases six artifacts from the digital realm, each a relic of speculative realities, a fragment of mythologies still in flux, and an echo of futures that refuse to solidify. Without a singular lineage, they emerge from a landscape of continuing transformation, where species, bodies, and languages dissolve into one another. No Garden of Eden. No return to dust. The mutants only remain in the ceaseless becoming.",
     "artists": [
       {
         "name": "Jiayi Li, Audrey Chou & Enddle Jianhao Zheng (SPRING WORM, WORM)",
@@ -1933,7 +2004,14 @@
         "type": "video"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "The apocalypse has arrived. Final cries are swallowed in liquid ruin. Time fractures, collapses, and disappears. No origin, no inherited form. Life no longer emerges from the womb but through rupture, mutation, and synthetic gestation. [Ex Utero], Latin for \"outside the womb\" or \"beyond the uterus,\" is rebirth without a blueprint—an existence forged in the breakdown of structures, where form is never fixed, only recombined. [Ex Utero] showcases six artifacts from the digital realm, each a relic of speculative realities, a fragment of mythologies still in flux, and an echo of futures that refuse to solidify. Without a singular lineage, they emerge from a landscape of continuing transformation, where species, bodies, and languages dissolve into one another. No Garden of Eden. No return to dust. The mutants only remain in the ceaseless becoming.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Jukebox of Dissonance: The UAAD Festival",
@@ -1960,7 +2038,6 @@
     ],
     "url": "https://www.uaad.art/festival",
     "description": "A two-day festival in New York bringing together live performances, film screenings, panels, and workshops for UAAD’s second anniversary.",
-    "introduction": "Organized for UAAD’s second anniversary, the New York edition of Jukebox of Dissonance brought together two days of live performances, film screenings, artist panels, and workshops. The festival created opportunities for artists and audiences to meet across disciplines and explore connections between art, technology, and collective practice. A separate virtual exhibition accompanied the festival online.",
     "artists": [
       {
         "name": "Yanran Bi",
@@ -2320,7 +2397,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "physical"
+    "mapMode": "physical",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Organized for UAAD’s second anniversary, the New York edition of Jukebox of Dissonance brought together two days of live performances, film screenings, artist panels, and workshops. The festival created opportunities for artists and audiences to meet across disciplines and explore connections between art, technology, and collective practice. A separate virtual exhibition accompanied the festival online.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Transcending Boundaries",
@@ -2345,7 +2429,6 @@
     ],
     "showOnHome": true,
     "description": "Curated by Amy Jiang in partnership with Arttoss, this Shanghai exhibition brought together 14 artists to ask what happens where one thing gives way to another. Across installation, photography, moving image and robotics, their works traced forms of contact that resist a clear dividing line.",
-    "introduction": "Boundaries are products of human thought and language. We draw them to distinguish one thing from another, to establish order and to hold a structure steady enough to govern it. A reductionist habit of thought still shapes how we understand complexity: we take a phenomenon apart as we might dismantle a machine, expecting to understand the whole by studying its components. In our minds, things begin to resemble pieces of a jigsaw puzzle. Their edges become distinct, but we lose sight of the continuities and currents that run through them.\n\nThe same lines that help us distinguish things can also keep them apart. They can arrest movement, turn conventions into rules and narrow our capacity for empathy.\n\nWhat happens if we set aside those inherited definitions and look again at what we call a boundary? Its contours are neither fixed nor final. They emerge, shift and take shape again as they are crossed. Where two ecosystems meet, for instance, there is rarely a clean dividing line. There is a zone of transition, where organisms and inorganic matter act upon one another and, over time, give rise to possibilities that neither system holds alone.\n\nBeyond the lines we draw lies fertile ground for transformation, intermingling, upheaval and new growth. The emerging artists in this exhibition approach that ground from different directions, attending to what is fluid, ambiguous, multiple or provocative, and to what still eludes our language and perception.\n\nCurated by Amy Jiang in partnership with Arttoss.",
     "artists": [
       {
         "name": "Fangyi Yang 杨方一",
@@ -2479,7 +2562,14 @@
     "mapMode": "physical",
     "partner": "Arttoss",
     "curator": "Amy Jiang",
-    "mapIntroduction": "Curated by Amy Jiang in partnership with Arttoss, this Shanghai exhibition brought together 14 artists to ask what happens where one thing gives way to another. Across installation, photography, moving image and robotics, their works traced forms of contact that resist a clear dividing line."
+    "mapIntroduction": "Curated by Amy Jiang in partnership with Arttoss, this Shanghai exhibition brought together 14 artists to ask what happens where one thing gives way to another. Across installation, photography, moving image and robotics, their works traced forms of contact that resist a clear dividing line.",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Boundaries are products of human thought and language. We draw them to distinguish one thing from another, to establish order and to hold a structure steady enough to govern it. A reductionist habit of thought still shapes how we understand complexity: we take a phenomenon apart as we might dismantle a machine, expecting to understand the whole by studying its components. In our minds, things begin to resemble pieces of a jigsaw puzzle. Their edges become distinct, but we lose sight of the continuities and currents that run through them.\n\nThe same lines that help us distinguish things can also keep them apart. They can arrest movement, turn conventions into rules and narrow our capacity for empathy.\n\nWhat happens if we set aside those inherited definitions and look again at what we call a boundary? Its contours are neither fixed nor final. They emerge, shift and take shape again as they are crossed. Where two ecosystems meet, for instance, there is rarely a clean dividing line. There is a zone of transition, where organisms and inorganic matter act upon one another and, over time, give rise to possibilities that neither system holds alone.\n\nBeyond the lines we draw lies fertile ground for transformation, intermingling, upheaval and new growth. The emerging artists in this exhibition approach that ground from different directions, attending to what is fluid, ambiguous, multiple or provocative, and to what still eludes our language and perception.\n\nCurated by Amy Jiang in partnership with Arttoss.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "TechnoMirage: Creative AI Futures",
@@ -2495,7 +2585,6 @@
     ],
     "url": "https://event.newschool.edu/technomirage",
     "description": "An online conversation with Parsons on authorship, ethics, access, and creative agency in AI.",
-    "introduction": "Presented by UAAD and Parsons School of Design Strategies, this online edition of TechnoMirage brought artists, designers, and technologists into a conversation about creative AI. Panelists discussed authorship, ethics, access, and how AI reshapes collaboration and creative labor.",
     "role": "Co-Organizer and Co-Host",
     "artists": [
       {
@@ -2541,7 +2630,14 @@
         "alt": "Project preview photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented by UAAD and Parsons School of Design Strategies, this online edition of TechnoMirage brought artists, designers, and technologists into a conversation about creative AI. Panelists discussed authorship, ethics, access, and how AI reshapes collaboration and creative labor.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Ghosts in the Feedback Loop",
@@ -2556,7 +2652,6 @@
     ],
     "url": "https://newart.city/show/ghosts-in-the-feedback-loop",
     "description": "An immersive virtual exhibition exploring how people erased or distorted by algorithms can reclaim technological space.",
-    "introduction": "In the feedback loops of machine learning, certain bodies, cultures, and ways of knowing are made visible, distorted, or erased. Like ghosts—excluded yet ever-present—they haunt the machine. They slip through algorithmic blind spots, bend systems’ logic, and disrupt with glitches and ruptures that unsettle computational control. But ghosts don’t just haunt—they rewire. They assert presence, reframe meaning, and speak in forms the system was never trained to understand. Through cracks in the loop, they reemerge as designers of new imaginaries for themselves and for the communities the system failed to see.",
     "artists": [
       {
         "name": "Andrea Mikyska",
@@ -2649,7 +2744,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "In the feedback loops of machine learning, certain bodies, cultures, and ways of knowing are made visible, distorted, or erased. Like ghosts—excluded yet ever-present—they haunt the machine. They slip through algorithmic blind spots, bend systems’ logic, and disrupt with glitches and ruptures that unsettle computational control. But ghosts don’t just haunt—they rewire. They assert presence, reframe meaning, and speak in forms the system was never trained to understand. Through cracks in the loop, they reemerge as designers of new imaginaries for themselves and for the communities the system failed to see.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Reconfiguring Creativity: AI, Ethics and Emerging Practices",
@@ -2664,7 +2766,6 @@
     ],
     "url": "https://event.newschool.edu/reconfiguringcreativity",
     "description": "A public panel on AI, ethics, and creative practice presented with Parsons School of Design.",
-    "introduction": "Presented by Parsons School of Design and UAAD as part of the Design with AI course, this panel brought artists, designers, educators, and researchers into dialogue about how AI reshapes artistic practice and the ethical questions that follow.",
     "artists": [],
     "cover": {
       "src": "images/reconfig/cover.jpg",
@@ -2704,7 +2805,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented by Parsons School of Design and UAAD as part of the Design with AI course, this panel brought artists, designers, educators, and researchers into dialogue about how AI reshapes artistic practice and the ethical questions that follow.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Jukebox of Dissonance: The Virtual Exhibition",
@@ -2719,7 +2827,6 @@
     ],
     "url": "https://www.uaad.art/festival",
     "description": "A virtual exhibition presented as part of Jukebox of Dissonance, marking UAAD’s second anniversary.",
-    "introduction": "Presented as part of Jukebox of Dissonance for UAAD’s second anniversary, this virtual exhibition brought artists working across disciplines into a shared online space. The exhibition formed the online edition of the program, alongside a separate festival in New York.",
     "artists": [
       {
         "name": "A.J. Cincotta-Eichenfield",
@@ -3011,7 +3118,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Presented as part of Jukebox of Dissonance for UAAD’s second anniversary, this virtual exhibition brought artists working across disciplines into a shared online space. The exhibition formed the online edition of the program, alongside a separate festival in New York.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Care is Art, Art is Care",
@@ -3026,7 +3140,6 @@
     ],
     "url": "https://www.insightsofayoungecologicalartist.com/careisartartiscare",
     "description": "A virtual exhibition curated by Joana Alarcão, with an immersive world developed by UAAD, exploring care across ecological, personal, and collective life.",
-    "introduction": "Curated by Joana Alarcão with an immersive virtual world developed by UAAD, Care is Art, Art is Care explores artistic practice as a way of caring for environments, communities, and ourselves.\n\nThe exhibition connects environmental stewardship with personal relationships, identity, mental health, and resilience. Its three sections consider ecological care, inner and relational experience, and the challenges of sustaining well-being. Together, the works question ideals of self-sufficiency and foreground the interdependence of human and more-than-human life.\n\nThe exhibition is a collaboration between Insights of an Eco Artist and UAAD. UAAD’s role: immersive virtual world development.",
     "role": "Immersive virtual world development",
     "artists": [
       {
@@ -3121,7 +3234,14 @@
         "alt": "Care is Art, Art is Care gallery photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Curated by Joana Alarcão with an immersive virtual world developed by UAAD, Care is Art, Art is Care explores artistic practice as a way of caring for environments, communities, and ourselves.\n\nThe exhibition connects environmental stewardship with personal relationships, identity, mental health, and resilience. Its three sections consider ecological care, inner and relational experience, and the challenges of sustaining well-being. Together, the works question ideals of self-sufficiency and foreground the interdependence of human and more-than-human life.\n\nThe exhibition is a collaboration between Insights of an Eco Artist and UAAD. UAAD’s role: immersive virtual world development.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Matrix of the Not-Yet",
@@ -3136,7 +3256,6 @@
     ],
     "url": "",
     "description": "An interactive web-based curatorial project mapping possible worlds across social, technological, and ecological intersections.",
-    "introduction": "An interactive publication featuring 19 artist groups. Inspired by the rhizome, Matrix of the Not-Yet replaces a linear reading path with a decentralized network of visions for possible futures.",
     "artists": [
       {
         "name": "Adam Bialek",
@@ -3249,7 +3368,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "An interactive publication featuring 19 artist groups. Inspired by the rhizome, Matrix of the Not-Yet replaces a linear reading path with a decentralized network of visions for possible futures.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Unbound Variable",
@@ -3264,7 +3390,6 @@
     ],
     "url": "https://newart.city/show/unboundvariable",
     "description": "A virtual exhibition by UAAD and Not Yet Arts examining the contested boundaries between technology, nature, and human identity.",
-    "introduction": "Organized by Not Yet Arts and UAAD, Unbound Variable explores the fluid boundaries between art and life in an increasingly hybrid world. The exhibition brings technology, nature, and human identity into dialogue through digital installations, bio-art, and ecological interventions.\n\nResponding to technological acceleration and ecological crisis, the works examine the interdependence of organic and synthetic worlds while questioning systems that commodify nature and data. They invite a more-than-human perspective and challenge inherited divisions between natural and artificial, human and non-human, subject and object.\n\nTogether, the works ask how artistic practice can reconsider colonial, patriarchal, and capitalist structures that sustain these divisions.",
     "artists": [
       {
         "name": "Flavia Mazzanti",
@@ -3374,7 +3499,14 @@
         "alt": "Unbound Variable gallery photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Organized by Not Yet Arts and UAAD, Unbound Variable explores the fluid boundaries between art and life in an increasingly hybrid world. The exhibition brings technology, nature, and human identity into dialogue through digital installations, bio-art, and ecological interventions.\n\nResponding to technological acceleration and ecological crisis, the works examine the interdependence of organic and synthetic worlds while questioning systems that commodify nature and data. They invite a more-than-human perspective and challenge inherited divisions between natural and artificial, human and non-human, subject and object.\n\nTogether, the works ask how artistic practice can reconsider colonial, patriarchal, and capitalist structures that sustain these divisions.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Alt-Alterity: An Immersive Virtual Exhibition",
@@ -3389,7 +3521,6 @@
     ],
     "url": "https://newart.city/show/alt-alterity-anchor",
     "description": "A virtual exhibition featuring 26 artist groups from 13 countries, exploring alternative forms of identity and relation.",
-    "introduction": "In the midst of gathering storms — genocides, wars, forced displacements, global climate collapse, the ascendency of technocracy, alongside the unyielding presence of unjust ideologies such as sexism, racism, colonialism, imperialism, and capitalism — emerges our curatorial and editorial initiative, Alt-Alterity. It stands as an attempt to provoke a co-imagination of an alternative paradigm for how we, as humans, engage with both the “other” inhabitants of our planet and “each other” within our societies.",
     "artists": [
       {
         "name": "Aiping Xu",
@@ -3609,7 +3740,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "In the midst of gathering storms — genocides, wars, forced displacements, global climate collapse, the ascendency of technocracy, alongside the unyielding presence of unjust ideologies such as sexism, racism, colonialism, imperialism, and capitalism — emerges our curatorial and editorial initiative, Alt-Alterity. It stands as an attempt to provoke a co-imagination of an alternative paradigm for how we, as humans, engage with both the “other” inhabitants of our planet and “each other” within our societies.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "Ties That Cannot Be Unbound",
@@ -3624,7 +3762,6 @@
     ],
     "url": "https://newart.city/show/TTCBU",
     "description": "A virtual exhibition reconsidering our relationships with living and non-living entities.",
-    "introduction": "Our lives are shaped by the ties that bind us to the world around us. These ties weave networks of relationships that make up our narratives and help us navigate the complexities of our planet. UAAD invites you to explore these connections with Ties That Cannot Be Unbound, an online exhibition that discusses the interconnectedness of spirituality and physicality, the blurred boundaries between the living and the non-living, and the ties between our bodies and the environment. Featuring outstanding works in sound, image, film, and interaction, this exhibition responds to the question: what kinds of ties are impossible to unbind? Join us on a journey of self-discovery and collective action towards a more sustainable and harmonious future.",
     "artists": [
       {
         "name": "Alina Tofan",
@@ -3765,7 +3902,14 @@
         "alt": "Event photograph"
       }
     ],
-    "mapMode": "online"
+    "mapMode": "online",
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "Our lives are shaped by the ties that bind us to the world around us. These ties weave networks of relationships that make up our narratives and help us navigate the complexities of our planet. UAAD invites you to explore these connections with Ties That Cannot Be Unbound, an online exhibition that discusses the interconnectedness of spirituality and physicality, the blurred boundaries between the living and the non-living, and the ties between our bodies and the environment. Featuring outstanding works in sound, image, film, and interaction, this exhibition responds to the question: what kinds of ties are impossible to unbind? Join us on a journey of self-discovery and collective action towards a more sustainable and harmonious future.",
+        "legacyIntroduction": true
+      }
+    ]
   },
   {
     "title": "TechnoMirage",
@@ -3780,7 +3924,6 @@
     ],
     "url": "https://neuromantics.metalabel.com/technomirage?variantId=1",
     "description": "",
-    "introduction": "",
     "artists": [],
     "cover": {
       "src": "images/publications/technomirage.jpg",
@@ -3802,7 +3945,6 @@
     ],
     "url": "https://uaad.metalabel.com/worlds-unfolding?variantId=1",
     "description": "",
-    "introduction": "",
     "artists": [],
     "cover": {
       "src": "images/publications/worlds-unfolding.png",
@@ -3824,7 +3966,6 @@
     ],
     "url": "https://uaad.metalabel.com/alt-alterity",
     "description": "",
-    "introduction": "",
     "artists": [],
     "cover": {
       "src": "images/publications/alt-alterity.jpg",

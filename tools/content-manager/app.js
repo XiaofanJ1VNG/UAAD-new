@@ -56,7 +56,18 @@ function check(label,value,onChange){const box=node('input',{type:'checkbox',che
 const row=(...fields)=>node('div',{class:'field-row'},fields);
 const group=(title,children,hint='')=>node('section',{class:'group'},[node('h3',{text:title}),hint?node('p',{class:'hint',text:hint}):null,children]);
 const nested=(label,children,controls=[])=>node('div',{class:'nested'},[node('div',{class:'nested-head'},[node('strong',{text:label}),node('div',{class:'actions'},controls)]),children]);
-const listField=(label,obj,key,opts={})=>field(label,(Array.isArray(obj[key])?obj[key]:[]).join(opts.lines?'\n':', '),v=>put(obj,key,v.split(opts.lines?/\r?\n/:/[,，\r\n]/).map(x=>x.trim()).filter(Boolean)),{multiline:!!opts.lines,rows:opts.rows||3,hint:opts.hint});
+function listField(label,obj,key,opts={}){
+  const items=Array.isArray(obj[key])?obj[key]:[];
+  const controls=items.map((value,index)=>{
+    const input=node('input',{value,placeholder:label,'aria-label':label+' '+(index+1)});
+    input.addEventListener('input',()=>{items[index]=input.value;dirty();});
+    const wrapper=node('div',{class:'compact-list-row'},[input,node('div',{class:'actions'},itemControls(items,index,'entry'))]);
+    return reorderDrag(wrapper,items,index);
+  });
+  const add=button('+ Add',()=>{if(!Array.isArray(obj[key]))obj[key]=items;items.push('');dirty();rerender();},'secondary');
+  return node('div',{class:'compact-list'},[node('span',{class:'field-label',text:label}),opts.hint&&!/commas|line\./.test(opts.hint)?node('small',{class:'hint',text:opts.hint}):null,controls,add]);
+}
+
 function titleSlug(title){return String(title||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,92).replace(/-+$/,'');}
 function availableSlug(title,records,record,prefix){
   const base=titleSlug(title)||prefix+'-'+new Date().toISOString().slice(0,10);
@@ -95,12 +106,14 @@ function stateFrom(boot,select=null){
   const token=boot.token||S.boot?.token;S.boot={...boot,token};S.data={programs:clone(boot.programs),stories:clone(boot.stories),collaborators:clone(boot.collaborators)};
   S.baseline={programs:new Set(boot.programs.map(p=>p.slug)),stories:new Set(boot.stories.map(p=>p.slug))};S.publishedRecords=new WeakSet([...S.data.programs,...S.data.stories]);
   S.deleted={programs:new Set(),stories:new Set()};S.locked=new WeakSet();S.manualSlug=new WeakSet();S.dirty=false;
+  // An older local checkout or imported record may still contain an introduction.
+  for(const p of S.data.programs)if(UAADRichContent.migrateProgramIntroduction(p))S.dirty=true;
   S.selected=select&&S.data[S.panel]?S.data[S.panel].find(p=>p.slug===select)||null:null;
 }
 async function reload(force=false){
   if(!force&&S.dirty&&!confirm('Discard unsaved changes and reload the files?'))return;
   setBusy(true);
-  try{const boot=await api('/api/bootstrap');const selected=S.selected?.slug;stateFrom(boot,selected);await api('/api/preview/reset',{});render();notice('Ready. All edits stay on this computer until you publish with GitHub Desktop.','success');}
+  try{const boot=await api('/api/bootstrap');const selected=S.selected?.slug;stateFrom(boot,selected);await api('/api/preview/reset',{});render();notice(S.dirty?'Older introductions moved into Full description. Save locally to keep the migration.':'Ready. All edits stay on this computer until you publish with GitHub Desktop.','success');}
   finally{setBusy(false);}
 }
 async function save(){
@@ -158,7 +171,7 @@ function selectPanel(panel){
 }
 function newRecord(){
   const today=new Date().toISOString().slice(0,10);let p;
-  if(S.panel==='programs')p={title:'',slug:'',startDate:today,section:'IRL',mapMode:'physical',tags:[],venue:{name:'',address:'',city:'',country:''},description:'',introduction:'',artists:[],images:[],showOnHome:true};
+  if(S.panel==='programs')p={title:'',slug:'',startDate:today,section:'IRL',mapMode:'physical',tags:[],venue:{name:'',address:'',city:'',country:''},description:'',body:[],artists:[],images:[],showOnHome:true};
   else p={title:'',slug:'',category:'',date:dateDisplay(today),publishedAt:today,read:'',tags:[],author:'UAAD',image:'',excerpt:'',complete:true,body:[]};
   S.data[S.panel].push(p);S.selected=p;dirty();render();$('title-field')?.focus();
 }
@@ -182,13 +195,62 @@ function render(){
 function rerender(){render();}
 function updateArray(array,index,delta){const to=index+delta;if(to<0||to>=array.length)return;[array[to],array[index]]=[array[index],array[to]];dirty();rerender();}
 function deleteArray(array,index){array.splice(index,1);dirty();rerender();}
-function itemControls(array,index,what='item'){return [button('↑',()=>updateArray(array,index,-1)),button('↓',()=>updateArray(array,index,1)),button('Remove',()=>deleteArray(array,index),'danger')];}
+function itemControls(array,index,what='item'){const up=button('↑',()=>updateArray(array,index,-1)),down=button('↓',()=>updateArray(array,index,1)),remove=button('Remove',()=>deleteArray(array,index),'danger');up.setAttribute('aria-label','Move '+what+' up');down.setAttribute('aria-label','Move '+what+' down');remove.setAttribute('aria-label','Remove '+what);up.disabled=index===0;down.disabled=index===array.length-1;return [up,down,remove];}
+// A handle is the only drag origin; inputs, rich text and gallery file drop remain independently usable.
+const reorderTargets=new WeakMap();
+function moveArrayItem(array,from,to){
+  if(!Array.isArray(array)||!Number.isInteger(from)||!Number.isInteger(to)||
+     from<0||to<0||from>=array.length||to>=array.length||from===to)return false;
+  array.splice(to,0,array.splice(from,1)[0]);return true;
+}
 function reorderDrag(container,array,index){
-  container.draggable=true;container.addEventListener('dragstart',e=>{S.drag={array,index};e.dataTransfer.setData('application/x-uaad-reorder',String(index));e.dataTransfer.effectAllowed='move';container.classList.add('dragging');});
-  container.addEventListener('dragend',()=>{S.drag=null;container.classList.remove('dragging');});
-  container.addEventListener('dragover',e=>{if(S.drag?.array===array&&e.dataTransfer.types.includes('application/x-uaad-reorder')){e.preventDefault();container.classList.add('drop-target');}});
-  container.addEventListener('dragleave',()=>container.classList.remove('drop-target'));
-  container.addEventListener('drop',e=>{const value=e.dataTransfer.getData('application/x-uaad-reorder');if(value===''||S.drag?.array!==array)return;e.preventDefault();container.classList.remove('drop-target');const from=Number(value);S.drag=null;if(!Number.isInteger(from)||from===index||from<0||from>=array.length)return;array.splice(index,0,array.splice(from,1)[0]);dirty();rerender();});
+  reorderTargets.set(container,{array,index});
+  const handle=node('button',{type:'button',class:'drag-handle',text:'⠿',title:'Press and drag to reorder. Use the arrow buttons with a keyboard.','aria-label':'Press and drag to reorder item '+(index+1)});
+  const header=container.querySelector(':scope > .nested-head')||container;
+  header.prepend(handle);
+  let active=null;
+  const clearTarget=()=>{active?.target?.classList.remove('drop-target');if(active)active.target=null;};
+  function findTarget(x,y){
+    let element=document.elementFromPoint(x,y);
+    while(element){const data=reorderTargets.get(element);if(data?.array===array)return element;element=element.parentElement;}
+    return null;
+  }
+  function highlight(){
+    const next=findTarget(active.x,active.y);
+    if(next===active.target)return;
+    clearTarget();active.target=next;if(next&&next!==container)next.classList.add('drop-target');
+  }
+  function scrolling(){
+    if(!active?.moving)return;
+    const edge=60,dy=active.y<edge?-Math.max(2,(edge-active.y)/3):active.y>innerHeight-edge?Math.max(2,(active.y-innerHeight+edge)/3):0;
+    if(dy){window.scrollBy(0,dy);highlight();}
+    active.frame=requestAnimationFrame(scrolling);
+  }
+  function finish(event,commit){
+    if(!active||event.pointerId!==active.pointerId)return;
+    const target=active.target&&reorderTargets.get(active.target);const moving=active.moving;
+    clearTarget();cancelAnimationFrame(active.frame||0);container.classList.remove('dragging');handle.classList.remove('held');
+    active=null;S.drag=null;if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);
+    if(commit&&moving&&target?.array===array&&moveArrayItem(array,index,target.index)){dirty();rerender();}
+  }
+  handle.addEventListener('pointerdown',event=>{
+    if(S.busy||S.drag||array.length<2||!event.isPrimary||event.button!==0)return;
+    event.preventDefault();handle.setPointerCapture(event.pointerId);handle.classList.add('held');
+    active={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,moving:false,target:null};S.drag=active;
+  });
+  handle.addEventListener('pointermove',event=>{
+    if(!active||event.pointerId!==active.pointerId)return;
+    active.x=event.clientX;active.y=event.clientY;
+    if(!active.moving&&Math.hypot(active.x-active.startX,active.y-active.startY)<6)return;
+    event.preventDefault();
+    if(!active.moving){active.moving=true;container.classList.add('dragging');active.frame=requestAnimationFrame(scrolling);}
+    highlight();
+  });
+  handle.addEventListener('pointerup',event=>finish(event,true));
+  handle.addEventListener('pointercancel',event=>finish(event,false));
+  handle.addEventListener('lostpointercapture',event=>finish(event,false));
+  handle.addEventListener('contextmenu',event=>event.preventDefault());
+  handle.addEventListener('click',event=>event.preventDefault());return container;
 }
 async function uploadFiles(record,kind,slot,files,onMedia){
   if(!slugOK(record.slug))throw new Error('Enter a title and valid slug before uploading media.');
@@ -232,7 +294,7 @@ function datesEditor(p){
     dirty();rerender();
   });
   if(!multiple)return [mode,row(prop('Start date',p,'startDate',{type:'date'}),prop('End date (optional)',p,'endDate',{type:'date',omitEmpty:true}))];
-  return [mode,...p.events.map((event,index)=>nested('Occurrence '+(index+1),[prop('Title / edition',event,'title'),row(prop('Start date',event,'startDate',{type:'date'}),prop('End date (optional)',event,'endDate',{type:'date',omitEmpty:true}))],p.events.length>1?itemControls(p.events,index):[button('↑',()=>updateArray(p.events,index,-1)),button('↓',()=>updateArray(p.events,index,1))])),button('+ Add occurrence',()=>{p.events.push({title:'',startDate:new Date().toISOString().slice(0,10)});dirty();rerender();},'secondary')];
+  return [mode,...p.events.map((event,index)=>reorderDrag(nested('Occurrence '+(index+1),[prop('Title / edition',event,'title'),row(prop('Start date',event,'startDate',{type:'date'}),prop('End date (optional)',event,'endDate',{type:'date',omitEmpty:true}))],p.events.length>1?itemControls(p.events,index):[button('↑',()=>updateArray(p.events,index,-1)),button('↓',()=>updateArray(p.events,index,1))]),p.events,index)),button('+ Add occurrence',()=>{p.events.push({title:'',startDate:new Date().toISOString().slice(0,10)});dirty();rerender();},'secondary')];
 }
 function venueOptions(p){
   const all=[...S.data.programs.filter(r=>r!==p).map(r=>r.venue),...(S.boot.mapData.archivedVenues||[])].filter(v=>v?.name);
@@ -285,11 +347,11 @@ function artistsEditor(p){
   return [...artists.map((artist,index)=>{
     const a=nested('Artist '+(index+1),[node('div',{class:'asset'},[assetPreview(artist.headshot),node('div',{},[
       prop('Artist name',artist,'name'),prop('Work / piece title',artist,'piece',{omitEmpty:true}),
-      listField('Roles (optional)',artist,'roles',{hint:'Separate roles with commas.'}),
+      listField('Roles (optional)',artist,'roles'),
       prop('Avatar path / URL (optional)',artist,'headshot',{omitEmpty:true}),
       uploadControl(p,'program','headshots','Upload avatar',media=>{artist.headshot=media.path;}),
       artist.headshot?button('Clear avatar',()=>{delete artist.headshot;dirty();rerender();}):null
-    ])])],itemControls(artists,index));return a;
+    ])])],itemControls(artists,index));return reorderDrag(a,artists,index);
   }),button('+ Add artist',()=>{if(!Array.isArray(p.artists))p.artists=[];p.artists.push({name:''});dirty();rerender();},'secondary')];
 }
 function galleryEditor(p){
@@ -319,6 +381,7 @@ function advanced(record,kind){
       let next;try{next=JSON.parse(area.value);}catch{throw new Error('Invalid record JSON');}
       if(!next||typeof next!=='object'||Array.isArray(next))throw new Error('Record must be a JSON object');
       if(kind!=='collaborators'&&(isPublished(record,kind)||S.locked.has(record))&&next.slug!==record.slug)throw new Error('A published or uploaded-media slug is locked.');
+      if(kind==='programs')UAADRichContent.migrateProgramIntroduction(next);
       if(kind==='collaborators')S.data.collaborators=next;
       else {const records=S.data[kind],i=records.indexOf(record);records[i]=next;S.selected=next;if(S.locked.has(record))S.locked.add(next);if(S.manualSlug.has(record))S.manualSlug.add(next);if(S.publishedRecords.has(record))S.publishedRecords.add(next);}
       dirty();rerender();
@@ -335,13 +398,12 @@ function programEditor(p){
       else delete p.mapMode;
       if(value!=='IRL'&&!p.venue?.coordinates?.every(Number.isFinite)&&p.venue)delete p.venue.coordinates;
       dirty();rerender();
-    }),listField('Categories / tags',p,'tags',{hint:'Separate tags with commas.'}),...datesEditor(p),
+    }),listField('Categories / tags',p,'tags'),...datesEditor(p),
     prop('Event / publication URL',p,'url',{type:'url',omitEmpty:true}),check('External link',p.externalLink,v=>put(p,'externalLink',v))
   ];
   const content=[
     prop('Short description (homepage / map / archive cards)',p,'description',{multiline:true,rows:4,hint:'Keep this concise. It is separate from the full program detail below.'}),
     prop('Map description override (optional)',p,'mapIntroduction',{multiline:true,rows:3,omitEmpty:true}),
-    prop('Legacy introduction (shown when rich body is empty)',p,'introduction',{multiline:true,rows:7,hint:'Existing introduction is preserved. To use richer content, add blocks below.'}),
     ...bodyEditor(p,'program')
   ];
   return node('div',{},[group('Program details',basic),group('Venue & map',venueEditor(p)),group('Cover',programCoverEditor(p)),group('Content',content),
@@ -370,11 +432,11 @@ function extractRuns(root){
   }
   scan(root);return runs;
 }
-function richInlineEditor(part){
+function richInlineEditor(part,onChange){
   const box=node('div',{class:'rich-edit',contentEditable:'true',role:'textbox','aria-multiline':'true','aria-label':'Rich text'});
   UAADRichContent.renderInline(box,part);
   const update=()=>{
-    const runs=extractRuns(box);part.runs=runs;part.text=runs.map(r=>r.text).join('');delete part.html;dirty();
+    const runs=extractRuns(box);part.runs=runs;part.text=runs.map(r=>r.text).join('');delete part.html;if(onChange)onChange();dirty();
   };
   box.addEventListener('input',update);
   box.addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,text);update();});
@@ -416,9 +478,13 @@ function bodyEditor(record,kind){
     let content;
     if(['paragraph','heading','quote'].includes(type))content=richInlineEditor(part);
     else if(type==='list'){
-      const text=(part.items||[]).map(x=>Array.isArray(x)?x.map(y=>y.text||'').join(''):x).join('\n');
-      content=[field('One list item per line',text,v=>put(part,'items',v.split(/\r?\n/).filter(x=>x.trim()!=='')),{multiline:true,rows:4}),
-        check('Numbered list',part.ordered,v=>put(part,'ordered',v))];
+      const entries=Array.isArray(part.items)?part.items:[];
+      content=[check('Numbered list',part.ordered,v=>put(part,'ordered',v)), ...entries.map((entry,i)=>{
+        // Existing structured item formatting remains intact during reorder and until explicit edit.
+        const item=Array.isArray(entry)?{runs:entry}:{text:entry};
+        const editor=richInlineEditor(item,()=>{entries[i]=item.runs;});
+        return reorderDrag(nested('List item '+(i+1),editor,itemControls(entries,i)),entries,i);
+      }),button('+ Add list item',()=>{if(!Array.isArray(part.items))part.items=entries;entries.push('');dirty();rerender();},'secondary')];
     }else if(type==='image'){
       content=[node('div',{class:'asset'},[assetPreview(part.src),node('div',{},[prop('Image path / URL',part,'src'),prop('Alternative text',part,'alt',{omitEmpty:true}),prop('Caption',part,'caption',{multiline:true,rows:2,omitEmpty:true}),uploadControl(record,kind,'body','Upload image',media=>{part.src=media.path;})])])];
     }else if(type==='video'){
@@ -426,10 +492,9 @@ function bodyEditor(record,kind){
         uploadControl(record,kind,'body','Upload media',media=>{if(media.type==='video')part.src=media.path;else part.poster=media.path;},{video:true})];
     }else content=node('p',{class:'hint',text:'This block type is preserved. Edit it in Advanced JSON if needed.'});
     const wrapper=node('article',{class:'rich-block'},[node('div',{class:'nested-head'},[label,node('div',{class:'actions'},controls)]),content]);
-    // Rich blocks are edited using buttons rather than drag, so text selection is unaffected.
-    return wrapper;
+    return reorderDrag(wrapper,body,index);
   });
-  return [node('p',{class:'field-label',text:'Rich detail body'}),node('div',{class:'rich-list'},items),node('div',{class:'body-add'},[['paragraph','Text'],['heading','Heading'],['quote','Quote'],['list','List'],['image','Image'],['video','Video']].map(([type,label])=>button('+ '+label,()=>addBlock(type),'secondary')))];
+  return [node('p',{class:'field-label',text:'Full description / rich detail body'}),node('div',{class:'rich-list'},items),node('div',{class:'body-add'},[['paragraph','Text'],['heading','Heading'],['quote','Quote'],['list','List'],['image','Image'],['video','Video']].map(([type,label])=>button('+ '+label,()=>addBlock(type),'secondary')))];
 }
 function storyDateISO(s){
   const date=Date.parse(s.date||'');
@@ -447,7 +512,7 @@ function storyEditor(s){
   return node('div',{},[
     group('Story details',[field('Title',s.title,v=>setTitle(s,v),{id:'title-field'}),slugField(s),
       row(prop('Category',s,'category'),prop('Author',s,'author')),
-      listField('Categories / tags',s,'tags',{hint:'Separate tags with commas.'}),row(date,prop('Reading time',s,'read',{hint:'Example: 12 min read'})),
+      listField('Categories / tags',s,'tags'),row(date,prop('Reading time',s,'read',{hint:'Example: 12 min read'})),
       prop('Original URL (optional)',s,'url',{type:'url',omitEmpty:true}),check('Full article is complete',s.complete,v=>put(s,'complete',v)),
       node('details',{class:'advanced'},[node('summary',{text:'Legacy date and timestamp fields'}),prop('Display date (exact legacy text)',s,'date'),prop('Published at (ISO date or timestamp)',s,'publishedAt'),prop('Updated at (optional ISO timestamp)',s,'updatedAt',{omitEmpty:true})])
     ]),
@@ -457,15 +522,16 @@ function storyEditor(s){
   ]);
 }
 function collaboratorEditor(record){
-  const names=(label,key)=>field(label,(record[key]||[]).join('\n'),value=>put(record,key,value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)),{multiline:true,rows:7});
+  const names=(label,key)=>listField(label,record,key);
   const groups=record.people||[];
   return node('div',{},[
     node('div',{class:'editor-header'},[node('div',{},[node('p',{class:'eyebrow',text:'COLLABORATION'}),node('h2',{text:'Collaborators & network'})])]),
-    group('Network',[names('Partner organizations','partners'),names('Venues','venues')],'One organization or venue per line. These lists are curated independently of the venue information within program records.'),
-    group('People',[...groups.map((g,i)=>nested('Role group '+(i+1),[prop('Role',g,'role'),listField('Names',g,'names',{lines:true,rows:4,hint:'One person per line.'})],itemControls(groups,i))),button('+ Add role',()=>{if(!Array.isArray(record.people))record.people=[];record.people.push({role:'',names:[]});dirty();rerender();},'secondary')]),
+    group('Network',[names('Partner organizations','partners'),names('Venues','venues')],'Drag entries to reorder. These lists are curated independently of the venue information within program records.'),
+    group('People',[...groups.map((g,i)=>reorderDrag(nested('Role group '+(i+1),[prop('Role',g,'role'),listField('Names',g,'names')],itemControls(groups,i)),groups,i)),button('+ Add role',()=>{if(!Array.isArray(record.people))record.people=[];record.people.push({role:'',names:[]});dirty();rerender();},'secondary')]),
     advanced(record,'collaborators')
   ]);
 }
+if(typeof module==='object'&&module.exports){module.exports={moveArrayItem};return;}
 document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>selectPanel(b.dataset.panel)));
 $('search').addEventListener('input',renderLibrary);
 $('new').addEventListener('click',()=>{if(!S.busy)newRecord();});
