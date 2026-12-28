@@ -81,3 +81,14 @@ main{min-width:0}.topbar{display:flex;gap:18px;align-items:center;justify-conten
 @media(max-width:650px){.document-page{padding:18px 14px 24px}.document-toolbar{top:0;gap:3px}.document-toolbar button{padding:5px 6px}.document-heading{font-size:23px}}
 
 @media(max-width:760px){.document-toolbar{top:0}}
+
+/* A compact one-line card header: grip, title, remove. Keyboard sorting uses the grip itself. */
+.nested>.nested-head,.gallery-grid .nested>.nested-head,.artists-edit-grid>.nested>.nested-head{flex-wrap:nowrap;gap:5px;align-items:center;justify-content:flex-start}
+.nested>.nested-head>.drag-handle{width:22px;flex:none}
+.nested>.nested-head>strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:0}
+.nested>.nested-head>.actions{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:0}
+.nested>.nested-head>.actions>.danger{white-space:nowrap;padding:5px 6px;font-size:11px}
+.compact-list-row,.artists-edit-grid .compact-list-row{flex-wrap:nowrap}
+.compact-list-row>input,.artists-edit-grid .compact-list-row>input{flex:1 1 auto;min-width:0;width:0}
+.compact-list-row>.actions,.artists-edit-grid .compact-list-row>.actions{flex:none;flex-wrap:nowrap}
+@media(pointer:coarse){.nested>.nested-head>.drag-handle{width:26px}.nested>.nested-head>.actions>.danger{padding:7px 5px}}

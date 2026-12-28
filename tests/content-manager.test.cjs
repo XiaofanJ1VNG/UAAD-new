@@ -200,3 +200,14 @@ test('unified document editor inserts after active blocks and preserves untouche
   assert.match(app,/imageInput\.addEventListener\('change'/);assert.match(app,/before\.cloneContents\(\)/);
   assert.doesNotMatch(app,/class:'rich-block'/);assert.doesNotMatch(app,/class:'rich-toolbar'/);
 });
+
+test('reorder grip offers keyboard sorting while cards use a single remove button',()=>{
+  const app=fs.readFileSync(path.join(repo,'tools/content-manager/app.js'),'utf8');
+  assert.match(app,/handle\.addEventListener\('keydown'/);
+  assert.match(app,/ArrowUp','ArrowLeft/);assert.match(app,/ArrowDown','ArrowRight/);
+  assert.match(app,/reorderHandles\.get\(el\)/);
+  assert.doesNotMatch(app,/button\('↑'/);assert.doesNotMatch(app,/button\('↓'/);
+  assert.match(app,/return \[remove\]/);
+  const css=fs.readFileSync(path.join(repo,'tools/content-manager/styles.css'),'utf8');
+  assert.match(css,/\.nested>\.nested-head,\.gallery-grid \.nested>\.nested-head,\.artists-edit-grid>\.nested>\.nested-head\{flex-wrap:nowrap/);
+});

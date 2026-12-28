@@ -106,11 +106,6 @@ function tagField(record){
       const grip=chip.querySelector('.drag-handle');
       grip.title='Drag '+tag+' or use arrow keys to reorder';
       grip.setAttribute('aria-label','Reorder '+tag+' using arrow keys');
-      grip.addEventListener('keydown',event=>{
-        if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(event.key))return;
-        event.preventDefault();const to=index+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1);
-        if(moveArrayItem(tags,index,to)){updateList();refreshChips(to);}
-      });
       chips.append(chip);
     });
     if(Number.isInteger(focusIndex))chips.children[focusIndex]?.querySelector('.drag-handle')?.focus();
@@ -283,11 +278,10 @@ function render(){
   setBusy(S.busy);
 }
 function rerender(){render();}
-function updateArray(array,index,delta){const to=index+delta;if(to<0||to>=array.length)return;[array[to],array[index]]=[array[index],array[to]];dirty();rerender();}
 function deleteArray(array,index){array.splice(index,1);dirty();rerender();}
-function itemControls(array,index,what='item'){const up=button('↑',()=>updateArray(array,index,-1)),down=button('↓',()=>updateArray(array,index,1)),remove=button('Remove',()=>deleteArray(array,index),'danger');up.setAttribute('aria-label','Move '+what+' up');down.setAttribute('aria-label','Move '+what+' down');remove.setAttribute('aria-label','Remove '+what);up.disabled=index===0;down.disabled=index===array.length-1;return [up,down,remove];}
+function itemControls(array,index,what='item'){const remove=button('Remove',()=>deleteArray(array,index),'danger');remove.setAttribute('aria-label','Remove '+what);return [remove];}
 // A handle is the only drag origin; inputs, rich text and gallery file drop remain independently usable.
-const reorderTargets=new WeakMap();
+const reorderTargets=new WeakMap(),reorderHandles=new WeakMap();
 function moveArrayItem(array,from,to){
   if(!Array.isArray(array)||!Number.isInteger(from)||!Number.isInteger(to)||
      from<0||to<0||from>=array.length||to>=array.length||from===to)return false;
@@ -295,9 +289,16 @@ function moveArrayItem(array,from,to){
 }
 function reorderDrag(container,array,index,onMoved=()=>{dirty();rerender();}){
   reorderTargets.set(container,{array,index});
-  const handle=node('button',{type:'button',class:'drag-handle',text:'⠿',title:'Press and drag to reorder. Use the arrow buttons with a keyboard.','aria-label':'Press and drag to reorder item '+(index+1)});
+  const handle=node('button',{type:'button',class:'drag-handle',text:'⠿',title:'Drag to reorder, or focus and use arrow keys.','aria-label':'Reorder item '+(index+1)+' using arrow keys or drag'});
   const header=container.querySelector(':scope > .nested-head')||container;
-  header.prepend(handle);
+  header.prepend(handle);reorderHandles.set(handle,{array,index});
+  handle.addEventListener('keydown',event=>{
+    const delta=['ArrowUp','ArrowLeft'].includes(event.key)?-1:['ArrowDown','ArrowRight'].includes(event.key)?1:0;
+    if(!delta)return;event.preventDefault();if(S.busy||S.drag)return;
+    const to=index+delta;if(!moveArrayItem(array,index,to))return;onMoved();
+    // Restore keyboard focus to the moved item after either a local or whole-editor redraw.
+    const next=[...document.querySelectorAll('.drag-handle')].find(el=>{const data=reorderHandles.get(el);return data?.array===array&&data.index===to;});next?.focus();
+  });
   let active=null;
   const clearTarget=()=>{active?.target?.classList.remove('drop-target');if(active)active.target=null;};
   function findTarget(x,y){
@@ -384,7 +385,7 @@ function datesEditor(p){
     dirty();rerender();
   });
   if(!multiple)return [mode,row(prop('Start date',p,'startDate',{type:'date'}),prop('End date (optional)',p,'endDate',{type:'date',omitEmpty:true}))];
-  return [mode,...p.events.map((event,index)=>reorderDrag(nested('Occurrence '+(index+1),[prop('Title / edition',event,'title'),row(prop('Start date',event,'startDate',{type:'date'}),prop('End date (optional)',event,'endDate',{type:'date',omitEmpty:true}))],p.events.length>1?itemControls(p.events,index):[button('↑',()=>updateArray(p.events,index,-1)),button('↓',()=>updateArray(p.events,index,1))]),p.events,index)),button('+ Add occurrence',()=>{p.events.push({title:'',startDate:new Date().toISOString().slice(0,10)});dirty();rerender();},'secondary')];
+  return [mode,...p.events.map((event,index)=>reorderDrag(nested('Occurrence '+(index+1),[prop('Title / edition',event,'title'),row(prop('Start date',event,'startDate',{type:'date'}),prop('End date (optional)',event,'endDate',{type:'date',omitEmpty:true}))],p.events.length>1?itemControls(p.events,index):[]),p.events,index)),button('+ Add occurrence',()=>{p.events.push({title:'',startDate:new Date().toISOString().slice(0,10)});dirty();rerender();},'secondary')];
 }
 function venueOptions(p){
   const all=[...S.data.programs.filter(r=>r!==p).map(r=>r.venue),...(S.boot.mapData.archivedVenues||[])].filter(v=>v?.name);
@@ -495,7 +496,7 @@ function programEditor(p){
   ];
   return node('div',{},[group('Program details',basic),group('Venue & map',venueEditor(p)),group('Cover',programCoverEditor(p)),group('Content',content),
     group('Credits',[prop('UAAD role',p,'role',{omitEmpty:true}),prop('Curator',p,'curator',{omitEmpty:true}),prop('Partner / collaborator',p,'partner',{omitEmpty:true})]),
-    group('Artists',artistsEditor(p),'Names and work titles can be shown without an avatar.'),group('Gallery',galleryEditor(p),'Upload multiple images or videos together, drag cards to reorder or use arrows. Existing media paths are never moved.'),advanced(p,'programs')]);
+    group('Artists',artistsEditor(p),'Names and work titles can be shown without an avatar.'),group('Gallery',galleryEditor(p),'Upload multiple images or videos together, drag cards to reorder (or focus the grip and use arrow keys). Existing media paths are never moved.'),advanced(p,'programs')]);
 }
 
 function extractRuns(root){
@@ -661,12 +662,9 @@ function bodyEditor(record,kind){
     return box;
   }
   function blockActions(array,index,onRedraw,owner){
-    const up=button('↑',()=>{if(moveArrayItem(array,index,index-1)){dirty();onRedraw(owner);}}),
-      down=button('↓',()=>{if(moveArrayItem(array,index,index+1)){dirty();onRedraw(owner);}}),
-      remove=button('×',()=>{if(array.length&&array[index]!==undefined){array.splice(index,1);dirty();onRedraw(owner);}},'danger');
-    up.setAttribute('aria-label','Move block up');down.setAttribute('aria-label','Move block down');remove.setAttribute('aria-label','Remove block');
-    up.disabled=index===0;down.disabled=index>=array.length-1;remove.disabled=index>=array.length;
-    return [up,down,remove];
+    const remove=button('×',()=>{if(array.length&&array[index]!==undefined){array.splice(index,1);dirty();onRedraw(owner);}},'danger');
+    remove.setAttribute('aria-label','Remove block');remove.disabled=index>=array.length;
+    return [remove];
   }
   function inlineCaption(part){
     const field=node('textarea',{class:'document-caption',rows:1,value:part.caption||'',placeholder:'Write a caption (optional)…','aria-label':'Media caption'});
@@ -724,7 +722,7 @@ function bodyEditor(record,kind){
     if(focus&&items.includes(focus))focusBlock(focus);else updateToolbar();
   }
   draw();
-  return [node('p',{class:'field-label',text:'Full description / rich detail body'}),surface,node('small',{class:'hint',text:'Write directly in the document. Formatting applies to your selected text or paragraph. Insert adds content after the active block. Hover or focus a block to reveal its reorder and remove controls.'})];
+  return [node('p',{class:'field-label',text:'Full description / rich detail body'}),surface,node('small',{class:'hint',text:'Write directly in the document. Formatting applies to your selected text or paragraph. Insert adds content after the active block. Hover or focus a block to reveal its grip and remove control. Focus a grip and use arrow keys to reorder.'})];
 }
 function storyDateISO(s){
   const date=Date.parse(s.date||'');
