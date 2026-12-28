@@ -153,3 +153,26 @@ test('project credits hide absent fields and preserve real credits',()=>{
   assert.ok(page.indexOf('project.append(intro)')<page.indexOf('project.append(section)'));
   assert.match(page,/if\(credits\.length\)/);
 });
+
+test('tag suggestions search current program and story tags; additions keep canonical spelling and order',t=>{
+  const {tagKey,knownTags,tagSuggestions,appendTag,moveArrayItem}=require('../tools/content-manager/app.js');
+  const original=['Exhibition','Performance','talk'],data={programs:[{tags:original},{tags:['Talk','Interactive','ART']}],stories:[{tags:['Interview','Art','Performance','Tech']}]};
+  assert.equal(tagKey('  ＴＡＬＫ '),'talk');
+  assert.deepEqual([...knownTags(data).values()],['Exhibition','Performance','talk','Interactive','ART','Interview','Tech']);
+  assert.deepEqual(tagSuggestions(data,original,'int'),['Interactive','Interview']);
+  assert.deepEqual(tagSuggestions(data,original,'PERFORMANCE'),[]);
+  const tags=original.slice();
+  assert.equal(appendTag(tags,'  EXHIBITION  ',data),false);
+  assert.ok(appendTag(tags,'art',data));assert.equal(tags.at(-1),'ART');
+  assert.ok(appendTag(tags,'  Emerging Media  ',data));assert.equal(tags.at(-1),'Emerging Media');
+  assert.equal(appendTag(tags,'',data),false);
+  data.programs.push({tags});
+  assert.deepEqual(tagSuggestions(data,[],'emerging'),['Emerging Media']);
+  assert.ok(moveArrayItem(tags,tags.length-1,0));assert.equal(tags[0],'Emerging Media');
+  assert.deepEqual(original,['Exhibition','Performance','talk']);
+  const root=fixture(t),stage=new Staging(root);t.after(()=>stage.cleanup());
+  const req=snapshot(getState(root));req.programs[0].tags=tags;req.stories[0].tags=['Interview','Emerging Media'];
+  const result=saveSnapshot(root,req,stage);
+  assert.deepEqual(result.state.programs[0].tags,tags);
+  assert.deepEqual(result.state.stories[0].tags,['Interview','Emerging Media']);
+});

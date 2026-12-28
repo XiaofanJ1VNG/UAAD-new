@@ -68,6 +68,96 @@ function listField(label,obj,key,opts={}){
   return node('div',{class:'compact-list'},[node('span',{class:'field-label',text:label}),opts.hint&&!/commas|line\./.test(opts.hint)?node('small',{class:'hint',text:opts.hint}):null,controls,add]);
 }
 
+function tagKey(value){return typeof value==='string'?value.trim().normalize('NFKC').toLocaleLowerCase('en-US'):'';}
+function knownTags(data){
+  const result=new Map();
+  for(const record of [...(data?.programs||[]),...(data?.stories||[])])
+    for(const tag of Array.isArray(record.tags)?record.tags:[]){const key=tagKey(tag);if(key&&!result.has(key))result.set(key,tag);}
+  return result;
+}
+function tagSuggestions(data,selected,query){
+  const key=tagKey(query),used=new Set((selected||[]).map(tagKey));
+  return [...knownTags(data)].filter(([k])=>!used.has(k)&&k.includes(key))
+    .sort(([a,av],[b,bv])=>Number(b===key)-Number(a===key)||Number(b.startsWith(key))-Number(a.startsWith(key))||av.localeCompare(bv))
+    .map(([,tag])=>tag);
+}
+function appendTag(tags,value,data){
+  const cleaned=typeof value==='string'?value.trim():'',key=tagKey(cleaned);
+  if(!key||tags.some(tag=>tagKey(tag)===key))return false;
+  tags.push(knownTags(data).get(key)||cleaned);return true;
+}
+let tagFieldCounter=0;
+function tagField(record){
+  const tags=Array.isArray(record.tags)?record.tags:[];
+  const id='tag-options-'+(++tagFieldCounter);
+  const chips=node('div',{class:'tag-chips'});
+  const input=node('input',{type:'text',class:'tag-input',placeholder:'Search or add tag…','aria-label':'Search or add category or tag','aria-autocomplete':'list','aria-expanded':'false','aria-controls':id,role:'combobox',autocomplete:'off'});
+  const popup=node('div',{id,class:'tag-menu',role:'listbox',hidden:true,'aria-label':'Available tags'});
+  const widget=node('div',{class:'tag-field'},[node('span',{class:'field-label',text:'Categories / tags'}),node('div',{class:'tag-box'},[chips,input]),popup]);
+  let options=[],active=-1;
+  function updateList(){dirty();renderLibrary();}
+  function refreshChips(focusIndex){
+    chips.replaceChildren();
+    tags.forEach((tag,index)=>{
+      const remove=node('button',{type:'button',class:'tag-remove',title:'Remove '+tag,'aria-label':'Remove '+tag,text:'×'});
+      remove.addEventListener('click',()=>{tags.splice(index,1);updateList();refreshChips();input.focus();});
+      const chip=node('div',{class:'tag-chip'},[node('span',{class:'tag-text',text:tag}),remove]);
+      reorderDrag(chip,tags,index,()=>{updateList();refreshChips();});
+      const grip=chip.querySelector('.drag-handle');
+      grip.title='Drag '+tag+' or use arrow keys to reorder';
+      grip.setAttribute('aria-label','Reorder '+tag+' using arrow keys');
+      grip.addEventListener('keydown',event=>{
+        if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(event.key))return;
+        event.preventDefault();const to=index+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1);
+        if(moveArrayItem(tags,index,to)){updateList();refreshChips(to);}
+      });
+      chips.append(chip);
+    });
+    if(Number.isInteger(focusIndex))chips.children[focusIndex]?.querySelector('.drag-handle')?.focus();
+  }
+  function close(){popup.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
+  function setActive(index,scroll=false){
+    active=index;[...popup.children].forEach((option,i)=>{if(option.getAttribute('role')==='option')option.setAttribute('aria-selected',String(i===index));});
+    if(options[index]){input.setAttribute('aria-activedescendant',id+'-'+index);if(scroll)popup.children[index]?.scrollIntoView({block:'nearest'});}
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function choose(option){
+    if(!option)return;
+    if(!Array.isArray(record.tags))record.tags=tags;
+    if(appendTag(tags,option.value,S.data)){updateList();refreshChips();input.value='';}
+    input.focus();show();
+  }
+  function show(){
+    const query=input.value.trim(),key=tagKey(query),known=knownTags(S.data),used=tags.some(tag=>tagKey(tag)===key);
+    options=tagSuggestions(S.data,tags,query).map(value=>({value,create:false}));
+    if(key&&!known.has(key)&&!used)options.push({value:query,create:true});
+    popup.replaceChildren();
+    options.forEach((option,index)=>{
+      const item=node('div',{id:id+'-'+index,role:'option','aria-selected':'false',class:'tag-option',text:option.create?'Create “'+option.value+'”':option.value});
+      if(option.create)item.classList.add('tag-create');item.addEventListener('pointerdown',event=>event.preventDefault());item.addEventListener('click',()=>choose(option));popup.append(item);
+    });
+    if(!options.length)popup.append(node('div',{class:'tag-empty',text:used?'Already selected':'No additional tags'}));
+    popup.hidden=false;input.setAttribute('aria-expanded','true');
+    // Prefer an exact existing tag or explicit creation; partial matches remain selectable.
+    const exact=options.findIndex(option=>tagKey(option.value)===key);
+    setActive(exact>=0?exact:(key?-1:0));
+  }
+  input.addEventListener('focus',show);input.addEventListener('input',show);
+  input.addEventListener('blur',close);
+  input.addEventListener('keydown',event=>{
+    if(event.isComposing)return;
+    if(event.key==='Escape'){close();return;}
+    if(['ArrowDown','ArrowUp'].includes(event.key)){
+      event.preventDefault();if(popup.hidden)show();
+      if(options.length)setActive(active<0?(event.key==='ArrowDown'?0:options.length-1):(active+(event.key==='ArrowDown'?1:-1)+options.length)%options.length,true);return;
+    }
+    if(event.key==='Enter'){
+      event.preventDefault();if(popup.hidden)show();if(options[active])choose(options[active]);return;
+    }
+  });
+  refreshChips();return widget;
+}
+
 function titleSlug(title){return String(title||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,92).replace(/-+$/,'');}
 function availableSlug(title,records,record,prefix){
   const base=titleSlug(title)||prefix+'-'+new Date().toISOString().slice(0,10);
@@ -203,7 +293,7 @@ function moveArrayItem(array,from,to){
      from<0||to<0||from>=array.length||to>=array.length||from===to)return false;
   array.splice(to,0,array.splice(from,1)[0]);return true;
 }
-function reorderDrag(container,array,index){
+function reorderDrag(container,array,index,onMoved=()=>{dirty();rerender();}){
   reorderTargets.set(container,{array,index});
   const handle=node('button',{type:'button',class:'drag-handle',text:'⠿',title:'Press and drag to reorder. Use the arrow buttons with a keyboard.','aria-label':'Press and drag to reorder item '+(index+1)});
   const header=container.querySelector(':scope > .nested-head')||container;
@@ -231,7 +321,7 @@ function reorderDrag(container,array,index){
     const target=active.target&&reorderTargets.get(active.target);const moving=active.moving;
     clearTarget();cancelAnimationFrame(active.frame||0);container.classList.remove('dragging');handle.classList.remove('held');
     active=null;S.drag=null;if(handle.hasPointerCapture(event.pointerId))handle.releasePointerCapture(event.pointerId);
-    if(commit&&moving&&target?.array===array&&moveArrayItem(array,index,target.index)){dirty();rerender();}
+    if(commit&&moving&&target?.array===array&&moveArrayItem(array,index,target.index))onMoved();
   }
   handle.addEventListener('pointerdown',event=>{
     if(S.busy||S.drag||array.length<2||!event.isPrimary||event.button!==0)return;
@@ -344,7 +434,7 @@ function programCoverEditor(p){
 }
 function artistsEditor(p){
   const artists=p.artists||[];
-  return [...artists.map((artist,index)=>{
+  return [node('div',{class:'artists-edit-grid'},artists.map((artist,index)=>{
     const a=nested('Artist '+(index+1),[node('div',{class:'asset'},[assetPreview(artist.headshot),node('div',{},[
       prop('Artist name',artist,'name'),prop('Work / piece title',artist,'piece',{omitEmpty:true}),
       listField('Roles (optional)',artist,'roles'),
@@ -352,7 +442,7 @@ function artistsEditor(p){
       uploadControl(p,'program','headshots','Upload avatar',media=>{artist.headshot=media.path;}),
       artist.headshot?button('Clear avatar',()=>{delete artist.headshot;dirty();rerender();}):null
     ])])],itemControls(artists,index));return reorderDrag(a,artists,index);
-  }),button('+ Add artist',()=>{if(!Array.isArray(p.artists))p.artists=[];p.artists.push({name:''});dirty();rerender();},'secondary')];
+  })),button('+ Add artist',()=>{if(!Array.isArray(p.artists))p.artists=[];p.artists.push({name:''});dirty();rerender();},'secondary')];
 }
 function galleryEditor(p){
   const images=Array.isArray(p.images)?p.images:[];
@@ -398,7 +488,7 @@ function programEditor(p){
       else delete p.mapMode;
       if(value!=='IRL'&&!p.venue?.coordinates?.every(Number.isFinite)&&p.venue)delete p.venue.coordinates;
       dirty();rerender();
-    }),listField('Categories / tags',p,'tags'),...datesEditor(p),
+    }),tagField(p),...datesEditor(p),
     prop('Event / publication URL',p,'url',{type:'url',omitEmpty:true}),check('External link',p.externalLink,v=>put(p,'externalLink',v))
   ];
   const content=[
@@ -512,7 +602,7 @@ function storyEditor(s){
   return node('div',{},[
     group('Story details',[field('Title',s.title,v=>setTitle(s,v),{id:'title-field'}),slugField(s),
       row(prop('Category',s,'category'),prop('Author',s,'author')),
-      listField('Categories / tags',s,'tags'),row(date,prop('Reading time',s,'read',{hint:'Example: 12 min read'})),
+      tagField(s),row(date,prop('Reading time',s,'read',{hint:'Example: 12 min read'})),
       prop('Original URL (optional)',s,'url',{type:'url',omitEmpty:true}),check('Full article is complete',s.complete,v=>put(s,'complete',v)),
       node('details',{class:'advanced'},[node('summary',{text:'Legacy date and timestamp fields'}),prop('Display date (exact legacy text)',s,'date'),prop('Published at (ISO date or timestamp)',s,'publishedAt'),prop('Updated at (optional ISO timestamp)',s,'updatedAt',{omitEmpty:true})])
     ]),
@@ -531,7 +621,7 @@ function collaboratorEditor(record){
     advanced(record,'collaborators')
   ]);
 }
-if(typeof module==='object'&&module.exports){module.exports={moveArrayItem};return;}
+if(typeof module==='object'&&module.exports){module.exports={moveArrayItem,tagKey,knownTags,tagSuggestions,appendTag};return;}
 document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>selectPanel(b.dataset.panel)));
 $('search').addEventListener('input',renderLibrary);
 $('new').addEventListener('click',()=>{if(!S.busy)newRecord();});
