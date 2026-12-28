@@ -1,12 +1,11 @@
 const UAAD_TILEJSON = 'https://api.maptiler.com/maps/darkmatter/tiles.json?key=nPiqNw0jv1R5uByQ9fYX';
 (()=>{'use strict';
 const $=id=>document.getElementById(id),status=$('fpStatus'),card=$('fpCard'),online=$('onlineNodes');
-let map,layer,programs=[],venues=[],mode='nyc',current=null,expanded=null,markers=[];
+let map,layer,programs=[],mode='nyc',current=null,expanded=null,markers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
-function dateKey(p){const raw=p.date||'',year=(raw.match(/20\d{2}/)||[p.year||0])[0],months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],month=months.findIndex(m=>raw.toLowerCase().includes(m))+1,day=(raw.match(/\b(\d{1,2})(?:[–\-,\s]|$)/)||[0,1])[1];return Number(year)*10000+month*100+Number(day);}
-function isOnline(p){return p.mapMode==='online'||p.section==='Virtual'||/online|virtual|spatial|new art city/i.test(p.venue||'');}
-function venue(p){return venues.find(v=>v.id===p.venueId)||venues.find(v=>(v.aliases||[]).includes(p.venue));}
+const isOnline=UAADContent.isOnline;
+function venue(p){return UAADContent.hasCoordinates(p.location) ? p.location : null;}
 const patterns={Exhibition:/exhibition/i,Performance:/performance/i,Educational:/talk|workshop|panel|lecture|educational/i,Community:/community/i};
 function matches(p){const rule=patterns[$('fpCategory').value];return !rule||(p.tags||[]).some(t=>rule.test(t));}
 function relevant(){return programs.filter(matches).filter(p=>mode==='online'?isOnline(p):!isOnline(p)&&(mode==='world'||venue(p)?.city==='NYC'));}
@@ -41,7 +40,7 @@ function switchMode(next){cancelHover();mode=next;if(map&&mode!=='nyc'){map.setM
 online.querySelectorAll('button').forEach(b=>b.hidden=!virtual.some(p=>p.slug===b.dataset.slug));online.hidden=!virtual.length;$('footprintsMap').style.visibility='visible';document.querySelector('.fp-map-tools').hidden=mode==='online';const physicalList=relevant(),list=physicalList.length?physicalList:virtual;status.textContent=mode==='online'?'Online / Shared worlds, without a fixed address':mode==='world'?'World / Select a stop to explore':mobileMap.matches?'Tap a venue to preview.':'Hover to preview. Drag to explore.';if(list.length)show(list[0]);else{current=null;for(const b of document.querySelectorAll('.fp-navigation strong'))b.textContent='';card.replaceChildren(make('p','','No projects in this view yet.'));['fpPrevious','fpNext'].forEach(id=>$(id).disabled=true);}if(mode!=='online')reset();else draw();}
 function init(){mobileMap.addEventListener('change',()=>switchMode(mode));const physical=programs.filter(p=>!isOnline(p)),unmapped=physical.filter(p=>!venue(p));if(unmapped.length){const box=$('fpUnmapped');box.hidden=false;box.append(make('span','','More programs: '));unmapped.forEach(p=>{const b=make('button','',p.title);b.type='button';b.onclick=()=>{mode='world';switchMode(mode);show(p);};box.append(b);});}
 $('fpCategory').onchange=()=>switchMode(mode);
-programs.filter(isOnline).forEach(p=>{const b=make('button');b.type='button';b.dataset.slug=p.slug;b.setAttribute('aria-label','Online: '+p.title);b.append(make('span','fp-dot',String(p.footprintNumber).padStart(2,'0')),make('span','',p.title));b.setAttribute('aria-pressed','false');b.onmouseleave=cancelHover;b.onmouseenter=()=>previewAfterPause(()=>{if(current!==p)show(p)});b.onfocus=()=>{if(current!==p)show(p);};b.onclick=()=>previewNow(p);online.append(b);});
+programs.filter(isOnline).forEach(p=>{const b=make('button');b.type='button';b.dataset.slug=p.slug;b.setAttribute('aria-label','Online: '+p.title);b.append(make('span','fp-dot',String(p.footprintNumber||'•').padStart(2,'0')),make('span','',p.title));b.setAttribute('aria-pressed','false');b.onmouseleave=cancelHover;b.onmouseenter=()=>previewAfterPause(()=>{if(current!==p)show(p)});b.onfocus=()=>{if(current!==p)show(p);};b.onclick=()=>previewNow(p);online.append(b);});
 if(window.L){map=L.map('footprintsMap',{zoomControl:false,scrollWheelZoom:false,bounceAtZoomLimits:false,maxBoundsViscosity:1,zoomSnap:0,minZoom:0,maxZoom:18,worldCopyJump:true}).setView([40.715,-73.975],12);layer=L.layerGroup().addTo(map);(async()=>{
 try {
  const res=await fetch(UAAD_TILEJSON); if(!res.ok) throw Error();
@@ -75,5 +74,5 @@ surface.addEventListener('wheel',e=>{
 new ResizeObserver(()=>map.invalidateSize()).observe($('footprintsMap'));$('fpZoomIn').onclick=()=>map.zoomIn();$('fpZoomOut').onclick=()=>map.zoomOut();$('fpReset').onclick=reset;
 }else{status.textContent='Map could not load. Browse programs using Previous / Next or the full archive.';}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));switchMode('nyc');if(!window.L)status.textContent='Map could not load. Browse programs using Previous / Next or the full archive.';}
-Promise.all([fetch('programs.json').then(r=>{if(!r.ok)throw Error();return r.json();}),fetch('venues.json').then(r=>{if(!r.ok)throw Error();return r.json();})]).then(([p,v])=>{venues=v;programs=p.filter(x=>x.title&&x.section!=='Publications'&&x.showOnHome!==false).sort((a,b)=>dateKey(b)-dateKey(a));if(!programs.length){status.textContent='No programs yet.';return;}init();}).catch(()=>{status.textContent='Could not load programs. Please refresh or explore the full archive.';card.append(make('p','','Keep programs.json and venues.json beside index.html. Preview through a local server or GitHub Pages.'));});
+UAADContent.loadPrograms().then(p=>{programs=UAADContent.footprintPrograms(p);if(!programs.length){status.textContent='No programs yet.';return;}init();}).catch(()=>{status.textContent='Could not load programs. Please refresh or explore the full archive.';card.append(make('p','','Keep programs.json and generated/map-data.json in the site root and run the content sync. Preview through a local server or GitHub Pages.'));});
 })();

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "footprintNumbers": {
+    "the-substrate-of-extraction": 24,
+    "humanoid-fall-flat": 23,
+    "orbit": 22,
+    "dis-consent-a-night-of-performance-and-installations": 21,
+    "worlds-adrift-uaad-x-creative-code-art": 20,
+    "attention-distraction": 19,
+    "hortus-apertus-x-flora": 18,
+    "frankfurt-helmet-louzhang": 17,
+    "neuromantics": 16,
+    "nodes-i-x-processing-foundation-x-artifice": 14,
+    "technomirage-ai-x-speculative-futures": 13,
+    "connect-collide-collab": 11,
+    "ex-utero-artifice-004-blackbox": 9,
+    "jukebox-of-dissonance-the-uaad-festival": 7,
+    "transcending-boundaries": 2,
+    "technomirage-creative-ai-futures": 15,
+    "ghosts-in-the-feedback-loop": 12,
+    "reconfiguring-creativity-ai-ethics-and-emerging-practices": 10,
+    "jukebox-of-dissonance-the-virtual-exhibition": 8,
+    "care-is-art-art-is-care": 6,
+    "matrix-of-the-not-yet": 5,
+    "unbound-variable-virtual": 4,
+    "alt-alterity-an-immersive-virtual-exhibition": 3,
+    "ties-that-cannot-be-unbound": 1
+  },
+  "archivedVenues": [
+    {
+      "name": "Sojourner Gallery",
+      "address": "178 Bleecker Street, New York",
+      "coordinates": [
+        40.729,
+        -74.0003
+      ],
+      "city": "NYC",
+      "country": "United States",
+      "coordinatePrecision": "approximate"
+    }
+  ]
+}

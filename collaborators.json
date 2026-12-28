@@ -1,0 +1,78 @@
+{
+  "partners": [
+    "W-A-N",
+    "Mesh Art Center",
+    "Parsons School of Design",
+    "NYU Tandon",
+    "Processing Foundation",
+    "Metalabel",
+    "WLab",
+    "ARTIFICE",
+    "Index NYC",
+    "Liminal",
+    "New Art City",
+    "FLORA"
+  ],
+  "venues": [
+    "Mesh Art Center",
+    "The Blanc",
+    "CultureHub",
+    "Brooklyn Art Haus",
+    "Hex House",
+    "Between Space Studio"
+  ],
+  "people": [
+    {
+      "role": "Curatorial",
+      "names": [
+        "Danielle Paterson",
+        "Julienne DeVita",
+        "Aurora Zhaoqing Chen",
+        "Yiou Wang",
+        "Fangyi Yang",
+        "Triss Qian",
+        "Zhi Ye"
+      ]
+    },
+    {
+      "role": "Editorial",
+      "names": [
+        "Thomas Mao",
+        "Paridhi Garg"
+      ]
+    },
+    {
+      "role": "Production",
+      "names": [
+        "Enddle Jianhao Zheng",
+        "Etienne Mason",
+        "Regina Zhu",
+        "Audrey Chou",
+        "Kelisi Smith"
+      ]
+    },
+    {
+      "role": "Virtual Space Design",
+      "names": [
+        "Suki Violet Su",
+        "Effy Ma",
+        "Gumi Lu"
+      ]
+    },
+    {
+      "role": "Web Design",
+      "names": [
+        "Ziyu Zhang"
+      ]
+    },
+    {
+      "role": "Photography",
+      "names": [
+        "Chelsea Ning",
+        "Audrey Chou",
+        "Raven Khau",
+        "Gumi Lu"
+      ]
+    }
+  ]
+}

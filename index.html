@@ -81,7 +81,7 @@
 const bgLayers=[document.getElementById('whatBgA'),document.getElementById('whatBgB')];let activeBg=-1;function activate(el){const next=activeBg===0?1:0;bgLayers[next].style.backgroundImage=`url("${el.dataset.image}")`;bgLayers[next].classList.add('visible');if(activeBg>=0)bgLayers[activeBg].classList.remove('visible');activeBg=next}document.querySelectorAll('.what-item').forEach(el=>{el.addEventListener('mouseenter',()=>activate(el));el.addEventListener('focus',()=>activate(el));el.addEventListener('click',()=>activate(el))});activate(document.querySelector('.what-item'));
 document.getElementById('subscribeForm').addEventListener('submit',e=>{e.preventDefault();const email=document.getElementById('email').value.trim();if(email)location.href='mailto:hello@uaad.art?subject='+encodeURIComponent('Subscribe to UAAD news')+'&body='+encodeURIComponent('Please add '+email+' to the UAAD mailing list.');});
 
-</script><script src="vendor/leaflet.js"></script><script src="footprints.js?v=cover8"></script><script>
+</script><script src="vendor/leaflet.js"></script><script src="program-data.js"></script><script src="footprints.js?v=content-refactor1"></script><script>
 (()=>{
  const h=document.querySelector('#top .hero h1'),mq=matchMedia('(max-width:767px)');
  if(!h)return;
